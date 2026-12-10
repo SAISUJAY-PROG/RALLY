@@ -3,7 +3,8 @@ import { useStore } from '../lib/store.jsx';
 import { Avatar, Icon, Logo, fmtShort } from './ui.jsx';
 
 const NAV = [
-  { key: 'dashboard', label: 'Dashboard', icon: Icon.home },
+  { key: 'landing', label: 'Home', icon: Icon.home },
+  { key: 'dashboard', label: 'Dashboard', icon: Icon.grid },
   { key: 'schedule', label: 'Schedule', icon: Icon.calendar },
   { key: 'events', label: 'Events', icon: Icon.trophy },
   { key: 'members', label: 'Members', icon: Icon.users },
@@ -91,7 +92,7 @@ export default function Layout({ route, go, children }) {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <Logo light onClick={() => go('dashboard')} />
+        <Logo light onClick={() => go('landing')} />
         <p className="sidebar-tag">Your Club, Your People,<br />Your Game.</p>
         <nav className="side-nav">
           {NAV.map((item) => (
@@ -115,7 +116,7 @@ export default function Layout({ route, go, children }) {
 
       <div className="shell-main">
         <header className="topbar">
-          <div className="topbar-brand"><Logo onClick={() => go('dashboard')} /></div>
+          <div className="topbar-brand"><Logo onClick={() => go('landing')} /></div>
           <div className="topbar-right">
             <span className={`role-chip ${isAdmin ? 'role-admin' : ''}`}>
               {isAdmin ? 'Club Administrator' : 'Club Member'}
