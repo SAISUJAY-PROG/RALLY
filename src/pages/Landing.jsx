@@ -13,7 +13,7 @@ const FEATURES = [
   { icon: Icon.chat, title: 'Club communication', text: 'Announcements and a club discussion feed, so nothing gets lost in scattered chat groups.' },
   { icon: Icon.bell, title: 'Smart notifications', text: 'Schedule changes, new events and registration confirmations land in one tidy inbox.' },
   { icon: Icon.check, title: 'Attendance tracking', text: 'See who showed up, spot patterns early and celebrate your most consistent members.' },
-  { icon: Icon.whistle, title: 'Meet the coaches', text: 'Six specialist coaches with bios, experience and one-tap WhatsApp contact for every sport.' },
+  { icon: Icon.whistle, title: 'Meet the coaches', text: 'Six specialist coaches with bios and experience — message the club on WhatsApp to reach the right coach.' },
   { icon: Icon.star, title: 'Member reviews', text: 'Honest star ratings from real members — good reviews up top, every voice heard.' },
   { icon: Icon.card, title: 'Membership plans', text: 'Monthly, quarterly and yearly plans with payment history and expiry tracking built in.' },
 ];

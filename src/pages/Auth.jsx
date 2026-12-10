@@ -123,7 +123,7 @@ export default function Auth({ go }) {
               {mode === 'register' && (
                 <>
                   <Field label="Phone" error={errors.phone}>
-                    <input value={form.phone} onChange={set('phone')} placeholder="98450 12345" autoComplete="tel" />
+                    <input value={form.phone} onChange={set('phone')} placeholder="10-digit mobile number" autoComplete="tel" />
                   </Field>
                   <Field label="Primary sport">
                     <select value={form.sport} onChange={set('sport')}>
@@ -178,7 +178,7 @@ export default function Auth({ go }) {
                     Send code on WhatsApp
                   </a>
                   <a className="btn btn-ghost" target="_blank" rel="noreferrer"
-                    href={gmailLink(reset.email, 'Your RALLY password reset code', resetText)}>
+                    href={gmailLink(db.settings.email, 'Your RALLY password reset code', resetText)}>
                     Send code on Gmail
                   </a>
                 </div>

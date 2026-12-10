@@ -9,7 +9,7 @@ import {
 export default function Profile({ go }) {
   const { db, update, toast, currentUser, logout, resetDemo, logActivity } = useStore();
   const me = db.users.find((u) => u.id === currentUser.id) || currentUser;
-  const [form, setForm] = useState({ name: me.name, phone: me.phone, sport: me.sport });
+  const [form, setForm] = useState({ name: me.name, phone: me.phone || '', sport: me.sport });
   const [sports, setSports] = useState(me.sports);
   const [errors, setErrors] = useState({});
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -18,7 +18,7 @@ export default function Profile({ go }) {
     .filter((a) => a.memberId === me.id)
     .sort((a, b) => b.date.localeCompare(a.date));
   const present = myAttendance.filter((a) => a.present).length;
-  const pct = myAttendance.length ? Math.round((present / myAttendance.length) * 100) : 100;
+  const pct = myAttendance.length ? Math.round((present / myAttendance.length) * 100) : null;
   const myEvents = db.events
     .filter((e) => e.registered.includes(me.id))
     .sort((a, b) => b.date.localeCompare(a.date));
@@ -34,7 +34,7 @@ export default function Profile({ go }) {
     e.preventDefault();
     const errs = {};
     if (form.name.trim().length < 2) errs.name = 'Enter your full name.';
-    if (!/^[0-9+ -]{10,15}$/.test(form.phone)) errs.phone = 'Enter a valid phone number.';
+    if (form.phone && !/^[0-9+ -]{10,15}$/.test(form.phone)) errs.phone = 'Enter a valid phone number.';
     if (!sports.length) errs.sports = 'Pick at least one sport.';
     setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -66,7 +66,7 @@ export default function Profile({ go }) {
         <div>
           <h2>{me.name}</h2>
           <p className="muted">
-            {me.role === 'admin' ? 'Club Administrator' : 'Club Member'} · {me.email} · {me.phone}
+            {me.role === 'admin' ? 'Club Administrator' : 'Club Member'} · {me.email}{me.phone ? ` · ${me.phone}` : ''}
           </p>
           <div className="badge-row">
             <StatusBadge status={me.status} />
@@ -76,7 +76,7 @@ export default function Profile({ go }) {
             {me.plan && <> · {me.plan} plan{me.planExpiry ? ` till ${fmtDate(me.planExpiry)}` : ''}</>}</p>
         </div>
         <div className="profile-stats">
-          <div><strong>{pct}%</strong><small>Attendance</small></div>
+          <div><strong>{pct === null ? '—' : `${pct}%`}</strong><small>{myAttendance.length ? `Attendance · ${present}/${myAttendance.length}` : 'No sessions yet'}</small></div>
           <div><strong>{mySessions.length}</strong><small>Sessions joined</small></div>
           <div><strong>{myEvents.length}</strong><small>Events joined</small></div>
         </div>
@@ -92,7 +92,7 @@ export default function Profile({ go }) {
             <Field label="Email (cannot be changed)" wide>
               <input value={me.email} disabled />
             </Field>
-            <Field label="Phone" error={errors.phone}>
+            <Field label="Phone (optional)" error={errors.phone}>
               <input value={form.phone} onChange={set('phone')} />
             </Field>
             <Field label="Primary sport">
@@ -127,15 +127,15 @@ export default function Profile({ go }) {
           <section className="panel">
             <div className="panel-head"><h2>Attendance history</h2>
               <button className="text-btn" onClick={() => go('schedule')}>Schedule →</button></div>
-            <div className="attendance-bar"><i style={{ width: `${pct}%` }} /></div>
-            <p className="muted">{present} present out of {myAttendance.length} recorded sessions.</p>
+            <div className="attendance-bar"><i style={{ width: `${pct ?? 0}%` }} /></div>
+            <p className="muted">{myAttendance.length ? `${present} present out of ${myAttendance.length} recorded sessions (${pct}%). Showing the latest ${Math.min(10, myAttendance.length)}.` : 'No sessions yet — your check-ins will appear here after training.'}</p>
             {myAttendance.length
-              ? myAttendance.slice(0, 6).map((a) => {
+              ? myAttendance.slice(0, 10).map((a) => {
                 const session = db.sessions.find((s) => s.id === a.sessionId);
                 return (
                   <div key={a.id} className="mini-row">
-                    <div><strong>{session?.title || 'Training session'}</strong>
-                      <small>{fmtDate(a.date)}</small></div>
+                    <div><strong>{a.title || session?.title || 'Training session'}</strong>
+                      <small>{a.sport ? `${a.sport} · ` : ''}{fmtDate(a.date)}</small></div>
                     <span className={`badge ${a.present ? 'badge-green' : 'badge-coral'}`}>
                       {a.present ? 'Present' : 'Absent'}
                     </span>

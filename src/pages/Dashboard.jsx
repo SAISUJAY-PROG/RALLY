@@ -108,13 +108,13 @@ function AdminSettings() {
       <p className="muted">These details power every WhatsApp / Gmail button and the contact page.</p>
       <form onSubmit={save} className="form-grid" noValidate>
         <Field label="Club WhatsApp number (with country code)">
-          <input value={form.whatsapp} onChange={set('whatsapp')} placeholder="919845010001" />
+          <input value={form.whatsapp} onChange={set('whatsapp')} placeholder="919113555879" />
         </Field>
         <Field label="Club email">
-          <input type="email" value={form.email} onChange={set('email')} placeholder="hello@rally.club" />
+          <input type="email" value={form.email} onChange={set('email')} placeholder="psaisujay0420@gmail.com" />
         </Field>
         <Field label="Display phone">
-          <input value={form.phone} onChange={set('phone')} placeholder="+91 98450 10001" />
+          <input value={form.phone} onChange={set('phone')} placeholder="+91 9113555879" />
         </Field>
         <Field label="Opening hours">
           <input value={form.hours} onChange={set('hours')} />
@@ -137,7 +137,7 @@ function AdminDashboard({ db, go }) {
   const upcomingSessions = db.sessions.filter((s) => s.date >= today).sort((a, b) => a.date.localeCompare(b.date));
   const upcomingEvents = db.events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
   const present = db.attendance.filter((a) => a.present).length;
-  const attendancePct = db.attendance.length ? Math.round((present / db.attendance.length) * 100) : 0;
+  const attendancePct = db.attendance.length ? Math.round((present / db.attendance.length) * 100) : null;
   const registrations = db.events.reduce((sum, e) => sum + e.registered.length, 0);
   const paidPayments = db.payments.filter((x) => x.status === 'Paid');
   const pendingPayments = db.payments.filter((x) => x.status === 'Pending');
@@ -166,7 +166,7 @@ function AdminDashboard({ db, go }) {
         <StatCard label="Registered members" value={members.length} sub={`${members.filter((m) => m.status === 'Active').length} active`} onClick={() => go('members')} />
         <StatCard label="Upcoming sessions" value={upcomingSessions.length} sub={upcomingSessions[0] ? `Next: ${fmtShort(upcomingSessions[0].date)}` : 'None scheduled'} accent="#b45309" onClick={() => go('schedule')} />
         <StatCard label="Upcoming events" value={upcomingEvents.length} sub={`${registrations} total registrations`} accent="#7c3aed" onClick={() => go('events')} />
-        <StatCard label="Attendance" value={`${attendancePct}%`} sub={`${present}/${db.attendance.length} check-ins present`} accent="#0369a1" onClick={() => go('schedule')} />
+        <StatCard label="Attendance" value={attendancePct === null ? '—' : `${attendancePct}%`} sub={db.attendance.length ? `${present}/${db.attendance.length} check-ins present` : 'No sessions yet'} accent="#0369a1" onClick={() => go('schedule')} />
       </div>
 
       <div className="stats-grid">
@@ -203,8 +203,8 @@ function AdminDashboard({ db, go }) {
       <div className="two-col">
         <section className="panel">
           <div className="panel-head"><h2>Attendance overview</h2></div>
-          <div className="attendance-bar"><i style={{ width: `${attendancePct}%` }} /></div>
-          <p className="muted">{present} present out of {db.attendance.length} recorded check-ins ({attendancePct}%).</p>
+          <div className="attendance-bar"><i style={{ width: `${attendancePct ?? 0}%` }} /></div>
+          <p className="muted">{db.attendance.length ? `${present} present out of ${db.attendance.length} recorded check-ins (${attendancePct}%).` : 'No sessions yet — attendance will appear after the first check-in.'}</p>
           {db.attendance.slice(0, 5).map((a) => {
             const member = db.users.find((u) => u.id === a.memberId);
             const session = db.sessions.find((s) => s.id === a.sessionId);
@@ -212,7 +212,7 @@ function AdminDashboard({ db, go }) {
             return (
               <div key={a.id} className="mini-row">
                 <div className="row-user"><Avatar user={member} size={34} />
-                  <div><strong>{member.name}</strong><small>{session?.title || 'Training'} · {fmtShort(a.date)}</small></div>
+                  <div><strong>{member.name}</strong><small>{a.title || session?.title || 'Training'} · {fmtShort(a.date)}</small></div>
                 </div>
                 <span className={`badge ${a.present ? 'badge-green' : 'badge-coral'}`}>{a.present ? 'Present' : 'Absent'}</span>
               </div>
@@ -269,7 +269,7 @@ function MemberDashboard({ db, me, go }) {
   const upcomingEvents = db.events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
   const myAttendance = db.attendance.filter((a) => a.memberId === me.id);
   const present = myAttendance.filter((a) => a.present).length;
-  const pct = myAttendance.length ? Math.round((present / myAttendance.length) * 100) : 100;
+  const pct = myAttendance.length ? Math.round((present / myAttendance.length) * 100) : null;
   const myPayments = db.payments.filter((x) => x.memberId === me.id);
   const daysLeft = me.planExpiry
     ? Math.ceil((new Date(me.planExpiry) - new Date(today)) / 86400000) : null;
@@ -295,7 +295,7 @@ function MemberDashboard({ db, me, go }) {
       <div className="stats-grid">
         <StatCard label="My upcoming sessions" value={mySessions.length} sub={mySessions[0] ? `Next: ${fmtShort(mySessions[0].date)}` : 'Register from Schedule'} onClick={() => go('schedule')} />
         <StatCard label="Events registered" value={db.events.filter((e) => e.registered.includes(me.id)).length} sub={`${upcomingEvents.length} upcoming events`} accent="#7c3aed" onClick={() => go('events')} />
-        <StatCard label="My attendance" value={`${pct}%`} sub={`${present}/${myAttendance.length} sessions present`} accent="#0369a1" onClick={() => go('profile')} />
+        <StatCard label="My attendance" value={pct === null ? '—' : `${pct}%`} sub={myAttendance.length ? `${present}/${myAttendance.length} sessions present` : 'No sessions yet'} accent="#0369a1" onClick={() => go('profile')} />
         <StatCard label="Registered sports" value={me.sports.length} sub={me.sports.join(' · ')} accent="#b45309" onClick={() => go('profile')} />
       </div>
 

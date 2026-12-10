@@ -9,7 +9,9 @@ import { seedDb } from './seed.js';
 // swapped for REST or Supabase calls later without changing the pages.
 // ---------------------------------------------------------------------------
 
-const DB_KEY = 'rally-db-v1';
+// v3 forces a fresh, corrected demo seed (attendance, reviews, coaches,
+// club contact) instead of reusing older cached numbers from v1/v2.
+const DB_KEY = 'rally-db-v3';
 const SESSION_KEY = 'rally-session-v1';
 
 const StoreContext = createContext(null);

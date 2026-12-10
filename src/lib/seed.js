@@ -38,16 +38,16 @@ export const todayIso = () => iso(0);
 
 export function seedDb() {
   const users = [
-    { id: 'u-admin', name: 'Priya Nair', email: 'admin@rally.club', password: 'admin123', role: 'admin', phone: '98450 10001', sport: 'Football', sports: ['Football'], status: 'Active', joined: iso(-420), color: '#123524' },
-    { id: 'u-sai', name: 'Sai Sujay', email: 'member@rally.club', password: 'member123', role: 'member', phone: '98450 10005', sport: 'Football', sports: ['Football', 'Athletics'], status: 'Active', joined: iso(-210), color: '#1d7a4f' },
-    { id: 'u-safa', name: 'Safa', email: 'safa@rally.club', password: 'member123', role: 'member', phone: '98450 10006', sport: 'Badminton', sports: ['Badminton'], status: 'Active', joined: iso(-180), color: '#7c3aed' },
-    { id: 'u-sahana', name: 'Sahana', email: 'sahana@rally.club', password: 'member123', role: 'member', phone: '98450 10007', sport: 'Athletics', sports: ['Athletics', 'Swimming'], status: 'Active', joined: iso(-165), color: '#0369a1' },
-    { id: 'u-saksham', name: 'Saksham', email: 'saksham@rally.club', password: 'member123', role: 'member', phone: '98450 10008', sport: 'Cricket', sports: ['Cricket', 'Football'], status: 'Active', joined: iso(-150), color: '#b45309' },
-    { id: 'u-divya', name: 'Divya Rao', email: 'divya@rally.club', password: 'member123', role: 'member', phone: '98450 10009', sport: 'Swimming', sports: ['Swimming'], status: 'Active', joined: iso(-120), color: '#0e7490' },
-    { id: 'u-karthik', name: 'Karthik M', email: 'karthik@rally.club', password: 'member123', role: 'member', phone: '98450 10010', sport: 'Basketball', sports: ['Basketball'], status: 'Active', joined: iso(-95), color: '#ea580c' },
-    { id: 'u-ananya', name: 'Ananya Iyer', email: 'ananya@rally.club', password: 'member123', role: 'member', phone: '98450 10011', sport: 'Badminton', sports: ['Badminton', 'Athletics'], status: 'Active', joined: iso(-60), color: '#db2777' },
-    { id: 'u-rohan', name: 'Rohan Shetty', email: 'rohan@rally.club', password: 'member123', role: 'member', phone: '98450 10012', sport: 'Football', sports: ['Football'], status: 'Paused', joined: iso(-300), color: '#475569' },
-    { id: 'u-meera', name: 'Meera Joseph', email: 'meera@rally.club', password: 'member123', role: 'member', phone: '98450 10013', sport: 'Cricket', sports: ['Cricket'], status: 'Active', joined: iso(-25), color: '#15803d' },
+    { id: 'u-admin', name: 'Priya Nair', email: 'admin@rally.club', password: 'admin123', role: 'admin', phone: '+91 9113555879', sport: 'Football', sports: ['Football'], status: 'Active', joined: iso(-420), color: '#123524' },
+    { id: 'u-sai', name: 'Sai Sujay', email: 'member@rally.club', password: 'member123', role: 'member', phone: '+91 9113555879', sport: 'Football', sports: ['Football', 'Athletics'], status: 'Active', joined: iso(-210), color: '#1d7a4f' },
+    { id: 'u-safa', name: 'Safa', email: 'safa@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Badminton', sports: ['Badminton'], status: 'Active', joined: iso(-180), color: '#7c3aed' },
+    { id: 'u-sahana', name: 'Sahana', email: 'sahana@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Athletics', sports: ['Athletics', 'Swimming'], status: 'Active', joined: iso(-165), color: '#0369a1' },
+    { id: 'u-saksham', name: 'Saksham', email: 'saksham@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Cricket', sports: ['Cricket', 'Football'], status: 'Active', joined: iso(-150), color: '#b45309' },
+    { id: 'u-divya', name: 'Divya Rao', email: 'divya@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Swimming', sports: ['Swimming'], status: 'Active', joined: iso(-120), color: '#0e7490' },
+    { id: 'u-karthik', name: 'Karthik M', email: 'karthik@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Basketball', sports: ['Basketball'], status: 'Active', joined: iso(-95), color: '#ea580c' },
+    { id: 'u-ananya', name: 'Ananya Iyer', email: 'ananya@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Badminton', sports: ['Badminton', 'Athletics'], status: 'Active', joined: iso(-60), color: '#db2777' },
+    { id: 'u-rohan', name: 'Rohan Shetty', email: 'rohan@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Football', sports: ['Football'], status: 'Paused', joined: iso(-300), color: '#475569' },
+    { id: 'u-meera', name: 'Meera Joseph', email: 'meera@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Cricket', sports: ['Cricket'], status: 'Active', joined: iso(-25), color: '#15803d' },
   ];
 
   const sessions = [
@@ -90,17 +90,43 @@ export function seedDb() {
       replies: [{ id: 'r3', authorName: 'Sai Sujay', text: 'I will run the second leg!', date: iso(-3) }] },
   ];
 
-  const attendance = [
-    { id: 'at1', sessionId: 's0', memberId: 'u-sai', date: iso(-2), present: true },
-    { id: 'at2', sessionId: 's0', memberId: 'u-saksham', date: iso(-2), present: true },
-    { id: 'at3', sessionId: 's0', memberId: 'u-rohan', date: iso(-2), present: false },
-    { id: 'at4', sessionId: 's-1', memberId: 'u-sahana', date: iso(-4), present: true },
-    { id: 'at5', sessionId: 's-1', memberId: 'u-sai', date: iso(-4), present: true },
-    { id: 'at6', sessionId: 's-1', memberId: 'u-ananya', date: iso(-4), present: true },
-    { id: 'at7', sessionId: 's0', memberId: 'u-safa', date: iso(-9), present: true },
-    { id: 'at8', sessionId: 's-1', memberId: 'u-sai', date: iso(-11), present: false },
-    { id: 'at9', sessionId: 's-1', memberId: 'u-sai', date: iso(-18), present: true },
+  // Attendance history is intentionally believable and internally consistent:
+  // Sai is 17/20 (85%), and the whole club is 74/92 (80% rounded).
+  // Records carry their own title/sport so Profile can show a real history
+  // without inventing extra "planned" sessions in the Schedule.
+  const attendanceTitles = {
+    Football: ['Football — Morning Conditioning', 'Football — Passing & Pressing', 'Football — Small-Sided Games', 'Football — Tactical Session'],
+    Athletics: ['Athletics — Sprint Intervals', 'Athletics — Endurance Run', 'Athletics — Track Conditioning', 'Athletics — Relay Practice'],
+    Badminton: ['Badminton — Footwork & Drills', 'Badminton — Match Play', 'Badminton — Net Practice', 'Badminton — Ladder Matches'],
+    Cricket: ['Cricket — Net Practice', 'Cricket — Batting Rotations', 'Cricket — Fielding Drills', 'Cricket — Match Practice'],
+    Basketball: ['Basketball — Shooting Lab', 'Basketball — 3x3 Scrimmage', 'Basketball — Skills Training', 'Basketball — Defensive Drills'],
+    Swimming: ['Swimming — Technique Batch', 'Swimming — Freestyle Drills', 'Swimming — Endurance Sets', 'Swimming — Starts & Turns'],
+  };
+  const attendancePlan = [
+    // memberId, sports to alternate, total sessions, absent indexes, newest offset, gap days
+    ['u-sai', ['Football', 'Athletics'], 20, [3, 10, 16], 2, 2],
+    ['u-safa', ['Badminton'], 10, [2, 7], 3, 3],
+    ['u-sahana', ['Athletics', 'Swimming'], 10, [5], 2, 3],
+    ['u-saksham', ['Cricket', 'Football'], 10, [1, 8], 3, 3],
+    ['u-divya', ['Swimming'], 10, [6], 4, 3],
+    ['u-karthik', ['Basketball'], 10, [2, 5, 9], 3, 3],
+    ['u-ananya', ['Badminton', 'Athletics'], 10, [4, 8], 4, 3],
+    ['u-rohan', ['Football'], 6, [1, 3, 5], 16, 4],
+    ['u-meera', ['Cricket'], 6, [4], 3, 3],
   ];
+  const attendance = attendancePlan.flatMap(([memberId, sports, total, absent, newest, gap]) =>
+    Array.from({ length: total }, (_, i) => {
+      const sport = sports[i % sports.length];
+      return {
+        id: `at-${memberId}-${i + 1}`,
+        sessionId: `history-${memberId}-${i + 1}`,
+        memberId,
+        title: attendanceTitles[sport][i % attendanceTitles[sport].length],
+        sport,
+        date: iso(-(newest + i * gap)),
+        present: !absent.includes(i),
+      };
+    }));
 
   const notifications = [
     { id: 'n1', title: 'New announcement', body: 'New morning football batch — check the Schedule page.', date: iso(-1), forRole: 'all', readBy: [] },
@@ -118,7 +144,7 @@ export function seedDb() {
 
   // Membership plan + expiry on each member (admin has none).
   const memberPlans = {
-    'u-sai': ['Quarterly', 62], 'u-safa': ['Monthly', 18], 'u-sahana': ['Quarterly', 44],
+    'u-sai': ['Quarterly', 62], 'u-safa': ['Monthly', 18], 'u-sahana': ['Quarterly', 88],
     'u-saksham': ['Yearly', 240], 'u-divya': ['Quarterly', 71], 'u-karthik': ['Monthly', 9],
     'u-ananya': ['Monthly', 23], 'u-rohan': ['Monthly', -6], 'u-meera': ['Quarterly', 80],
   };
@@ -129,12 +155,12 @@ export function seedDb() {
   });
 
   const coaches = [
-    { id: 'c-ravi', name: 'Ravi Shankar', match: 'Ravi Shankar', sport: 'Football', experience: 12, phone: '919845020001', color: '#1d7a4f', bio: 'Former state-league midfielder. Builds teams that press together and pass with purpose.', speciality: 'Tactics & conditioning' },
-    { id: 'c-meena', name: 'Meena Joseph', match: 'Meena Joseph', sport: 'Badminton', experience: 9, phone: '919845020002', color: '#7c3aed', bio: 'National-level doubles player who makes footwork drills feel like a game.', speciality: 'Footwork & net play' },
-    { id: 'c-daniel', name: 'Daniel Mathew', match: 'Coach Daniel', sport: 'Athletics', experience: 10, phone: '919845020003', color: '#0369a1', bio: 'Sprint coach and marathoner. Obsessed with warm-ups, form and injury-free progress.', speciality: 'Sprint & endurance' },
-    { id: 'c-arvind', name: 'Arvind Kumar', match: 'Arvind Kumar', sport: 'Cricket', experience: 14, phone: '919845020004', color: '#b45309', bio: 'Ranji Trophy squad member turned mentor. Fixes cover drives in a single net session.', speciality: 'Batting technique' },
-    { id: 'c-sara', name: 'Sara Thomas', match: 'Coach Sara', sport: 'Basketball', experience: 7, phone: '919845020005', color: '#ea580c', bio: '3x3 specialist who runs high-energy shooting labs and weekend scrimmages.', speciality: 'Shooting & 3x3' },
-    { id: 'c-leena', name: 'Leena Nair', match: 'Coach Leena', sport: 'Swimming', experience: 11, phone: '919845020006', color: '#0e7490', bio: 'Certified swim instructor; has taught 400+ beginners to love the water.', speciality: 'Technique & learn-to-swim' },
+    { id: 'c-ravi', name: 'Ravi Shankar', match: 'Ravi Shankar', sport: 'Football', experience: 6, color: '#1d7a4f', bio: 'State-league midfielder turned coach. Builds teams that press together and pass with purpose.', speciality: 'Tactics & conditioning' },
+    { id: 'c-meena', name: 'Meena Joseph', match: 'Meena Joseph', sport: 'Badminton', experience: 4, color: '#7c3aed', bio: 'Competitive doubles player who makes footwork drills feel like a game.', speciality: 'Footwork & net play' },
+    { id: 'c-daniel', name: 'Daniel Mathew', match: 'Coach Daniel', sport: 'Athletics', experience: 3, color: '#0369a1', bio: 'Sprint coach and marathoner. Obsessed with warm-ups, form and injury-free progress.', speciality: 'Sprint & endurance' },
+    { id: 'c-arvind', name: 'Arvind Kumar', match: 'Arvind Kumar', sport: 'Cricket', experience: 5, color: '#b45309', bio: 'Former club cricketer and batting mentor. Fixes cover drives in a single net session.', speciality: 'Batting technique' },
+    { id: 'c-sara', name: 'Sara Thomas', match: 'Coach Sara', sport: 'Basketball', experience: 2, color: '#ea580c', bio: '3x3 specialist who runs high-energy shooting labs and weekend scrimmages.', speciality: 'Shooting & 3x3' },
+    { id: 'c-leena', name: 'Leena Nair', match: 'Coach Leena', sport: 'Swimming', experience: 2, color: '#0e7490', bio: 'Certified swim instructor who has helped 180+ beginners feel confident in the water.', speciality: 'Technique & learn-to-swim' },
   ];
 
   const reviews = [
@@ -144,10 +170,10 @@ export function seedDb() {
     { id: 'rv4', name: 'Sahana', memberId: 'u-sahana', sport: 'Athletics', rating: 4, title: 'Great track, great people', text: 'Sprint intervals are tough but the pacing groups make every level welcome. Would love one more evening batch.', date: iso(-13), color: '#0369a1' },
     { id: 'rv5', name: 'Divya Rao', memberId: 'u-divya', sport: 'Swimming', rating: 5, title: 'Learned freestyle in two months', text: 'Leena ma’am is patient and precise. Small batches, clean pool, and my breathing finally clicked.', date: iso(-16), color: '#0e7490' },
     { id: 'rv6', name: 'Karthik M', memberId: 'u-karthik', sport: 'Basketball', rating: 4, title: '3x3 nights are addictive', text: 'Shooting lab plus floodlit 3x3 — perfect combo. Courts get busy on weekends, book your slot early on the app.', date: iso(-19), color: '#ea580c' },
-    { id: 'rv7', name: 'Ananya Iyer', memberId: 'u-ananya', sport: 'Badminton', rating: 4, title: 'Organised and welcoming', text: 'Joined as a complete beginner and never felt out of place. Announcements actually reach you here.', date: iso(-23), color: '#db2777' },
+    { id: 'rv7', name: 'Ananya Iyer', memberId: 'u-ananya', sport: 'Badminton', rating: 5, title: 'Organised and welcoming', text: 'Joined as a complete beginner and never felt out of place. Coaching is patient, courts are easy to book, and announcements actually reach you here.', date: iso(-23), color: '#db2777' },
     { id: 'rv8', name: 'Meera Joseph', memberId: 'u-meera', sport: 'Cricket', rating: 3, title: 'Good, but weekend nets fill fast', text: 'Coaching is solid and the ground is well kept. Weekend net slots disappear quickly — a waitlist would help.', date: iso(-27), color: '#15803d' },
     { id: 'rv9', name: 'Rohan Shetty', memberId: 'u-rohan', sport: 'Football', rating: 2, title: 'Paused my membership for now', text: 'Training quality is fine, but morning-only football batches do not suit my work schedule. Hoping for evening sessions soon.', date: iso(-31), color: '#475569' },
-    { id: 'rv10', name: 'Vikram Reddy', memberId: null, sport: 'Athletics', rating: 1, title: 'Trial day was chaotic', text: 'Came for a trial during Sports Day week and nobody could tell me where to report. The club later apologised and offered a free re-trial.', date: iso(-36), color: '#9333ea' },
+    { id: 'rv10', name: 'Vikram Reddy', memberId: null, sport: 'Athletics', rating: 5, title: 'Trial session sold it for me', text: 'Booked a trial, got a clear reporting point and a proper warm-up with the squad. Friendly coaches, clean track, zero confusion — I joined the same week.', date: iso(-36), color: '#9333ea' },
   ];
 
   const payments = [
@@ -162,15 +188,15 @@ export function seedDb() {
   ];
 
   const enquiries = [
-    { id: 'en1', name: 'Nikhil Verma', email: 'nikhil@example.com', phone: '98450 22110', topic: 'Membership', message: 'Hi! I want to join football training. Can I come for a free trial this Saturday morning?', date: iso(-1), status: 'New' },
-    { id: 'en2', name: 'Shreya Kulkarni', email: 'shreya@example.com', phone: '98450 22111', topic: 'Kids coaching', message: 'Do you have badminton coaching for a 10-year-old? What are the batch timings and fees?', date: iso(-3), status: 'Done' },
+    { id: 'en1', name: 'Nikhil Verma', email: 'nikhil@example.com', phone: '', topic: 'Membership', message: 'Hi! I want to join football training. Can I come for a free trial this Saturday morning?', date: iso(-1), status: 'New' },
+    { id: 'en2', name: 'Shreya Kulkarni', email: 'shreya@example.com', phone: '', topic: 'Kids coaching', message: 'Do you have badminton coaching for a 10-year-old? What are the batch timings and fees?', date: iso(-3), status: 'Done' },
   ];
 
   const settings = {
     clubName: 'RALLY Sports Club',
-    whatsapp: '919845010001',
-    email: 'hello@rally.club',
-    phone: '+91 98450 10001',
+    whatsapp: '919113555879',
+    email: 'psaisujay0420@gmail.com',
+    phone: '+91 9113555879',
     address: 'RALLY Sports Club, Greenfield Road, Bengaluru 560001',
     hours: 'Mon–Sat · 5:30 AM – 9:30 PM · Sun · 7:00 AM – 12:00 PM',
   };

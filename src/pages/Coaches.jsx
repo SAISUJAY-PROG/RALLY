@@ -27,7 +27,7 @@ export default function Coaches({ go }) {
           <span className="eyebrow">Coaches</span>
           <h1>Meet your coaches</h1>
           <p className="muted">Six specialist coaches, {totalExperience} years of combined experience —
-            message any of them on WhatsApp.</p>
+            message the club on WhatsApp and we will connect you with the right coach.</p>
         </div>
         <div className="quick-actions">
           <button className="btn btn-primary" onClick={() => go('schedule')}>View training schedule</button>

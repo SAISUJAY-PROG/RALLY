@@ -64,8 +64,8 @@ export function CoachCard({ coach, sessions }) {
         : <p className="meta"><span className="meta-icon">{Icon.calendar}</span> New sessions announced soon</p>}
       <div className="card-actions">
         <a className="btn btn-forest" target="_blank" rel="noreferrer"
-          href={waLink(coach.phone, `Hi ${coach.name}, I am a RALLY member. I have a question about ${coach.sport} training.`)}>
-          WhatsApp coach
+          href={waLink(db.settings.whatsapp, `Hi RALLY Sports Club, I want to contact Coach ${coach.name} (${coach.sport}) about training. Please connect me with the coach.`)}>
+          Message via club WhatsApp
         </a>
       </div>
     </article>
@@ -289,7 +289,7 @@ export function ContactSection() {
             <input type="email" value={form.email} onChange={set('email')} placeholder="you@example.com" />
           </Field>
           <Field label="Phone (optional)" error={errors.phone}>
-            <input value={form.phone} onChange={set('phone')} placeholder="98450 12345" />
+            <input value={form.phone} onChange={set('phone')} placeholder="10-digit mobile number" />
           </Field>
           <Field label="Topic">
             <select value={form.topic} onChange={set('topic')}>
@@ -348,9 +348,9 @@ export function EnquiriesPanel({ limit }) {
           </div>
           <div className="enquiry-actions">
             <a className="text-btn" target="_blank" rel="noreferrer"
-              href={gmailLink(en.email, `Re: your ${en.topic} enquiry — RALLY Sports Club`,
-                `Hi ${en.name},\n\nThanks for contacting RALLY Sports Club.\n\n`)}>
-              Reply on Gmail
+              href={gmailLink(db.settings.email, `RALLY enquiry follow-up — ${en.topic} from ${en.name}`,
+                `Hi RALLY Sports Club,\n\nEnquiry from ${en.name} (${en.email}) about ${en.topic}:\n${en.message}\n\nPlease follow up with them.`)}>
+              Send copy to club Gmail
             </a>
             <button className="text-btn" onClick={() => toggleStatus(en)}>
               Mark {en.status === 'New' ? 'done' : 'new'}
@@ -389,7 +389,7 @@ export function LoginAlertModal() {
             Get this alert on WhatsApp
           </a>
           <a className="btn btn-ghost" target="_blank" rel="noreferrer"
-            href={gmailLink(loginAlert.email, 'RALLY login alert', text)}>
+            href={gmailLink(db.settings.email, 'RALLY login alert', text)}>
             Get this alert on Gmail
           </a>
           <button className="btn btn-primary" onClick={dismissLoginAlert}>Continue to RALLY</button>

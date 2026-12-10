@@ -22,7 +22,7 @@ export function MemberForm({ initial, onSave, onClose }) {
     const errs = {};
     if (values.name.trim().length < 2) errs.name = 'Enter the member’s full name.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errs.email = 'Enter a valid email address.';
-    if (!/^[0-9+ -]{10,15}$/.test(values.phone)) errs.phone = 'Enter a valid phone number.';
+    if (values.phone && !/^[0-9+ -]{10,15}$/.test(values.phone)) errs.phone = 'Enter a valid phone number.';
     setErrors(errs);
     if (!Object.keys(errs).length) onSave({ ...values, name: values.name.trim(), email: values.email.trim().toLowerCase() });
   };
@@ -31,7 +31,7 @@ export function MemberForm({ initial, onSave, onClose }) {
       <form onSubmit={submit} className="form-grid" noValidate>
         <Field label="Full name" error={errors.name}><input value={values.name} onChange={set('name')} placeholder="e.g. Asha Verma" /></Field>
         <Field label="Email" error={errors.email}><input type="email" value={values.email} onChange={set('email')} placeholder="asha@example.com" /></Field>
-        <Field label="Phone" error={errors.phone}><input value={values.phone} onChange={set('phone')} placeholder="98450 12345" /></Field>
+        <Field label="Phone (optional)" error={errors.phone}><input value={values.phone || ''} onChange={set('phone')} placeholder="10-digit mobile number" /></Field>
         <Field label="Primary sport"><select value={values.sport} onChange={set('sport')}>{sportOptions}</select></Field>
         <Field label="Membership status">
           <select value={values.status} onChange={set('status')}><option>Active</option><option>Paused</option></select>

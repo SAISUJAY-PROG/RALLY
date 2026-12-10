@@ -59,7 +59,7 @@ You can also create a brand-new member account from **Create Account**, and use
 - **Events & tournaments** — visual cards with date blocks and live slot counts,
   upcoming vs past tabs, register/cancel, admin create/edit/delete with
   registration lists.
-- **Member directory** — initials avatars, sports, status, contact details, join
+- **Member directory** — initials avatars, sports, status, membership plan, join
   date, search, sport/status filters, sorting, admin add/edit/remove.
 - **Club Talk (communication)** — admin announcements feed (publish/delete) plus a
   functional member discussion with posts and replies.
@@ -70,18 +70,23 @@ You can also create a brand-new member account from **Create Account**, and use
   reviews down by default, Good (4–5★) / Average (3★) / Bad (1–2★) filters,
   Best/Worst/Newest sorting, search, average-rating summary with distribution
   bars, add-review form with a star picker, admin can delete reviews.
-- **Coaches** — a specialist coach per sport with photo-initials, experience,
-  session/member counts from live data, speciality, next session and a
-  WhatsApp contact button. Previewed on the landing page too.
+- **Coaches** — a specialist coach per sport with photo-initials, experience
+  (22 years combined), session/member counts from live data, speciality,
+  next session and a "Message via club WhatsApp" button that routes to the
+  club number with the coach named in the message. Previewed on the landing
+  page too.
 - **Membership plans & payments** — Monthly ₹1,000 / Quarterly ₹2,700
   (featured) / Yearly ₹9,600 with benefits. Members choose/renew a plan
   (demo checkout): a payment record is created and plan + expiry update in
   Profile and on the dashboard. Admin sees revenue, pending payments and a
   full payments table with mark paid/pending.
-- **Contact & enquiries** — club address/phone/email/hours, WhatsApp and
-  Gmail ready-made message buttons, and an enquiry form (validated) that
-  saves the enquiry and notifies the admin. Admin sees enquiries on the
-  dashboard and Contact page, can reply on Gmail, mark done or delete.
+- **Contact & enquiries** — RALLY Sports Club, Greenfield Road,
+  Bengaluru 560001 · **+91 9113555879** · **psaisujay0420@gmail.com** ·
+  Mon–Sat 5:30 AM–9:30 PM, Sun 7:00 AM–12:00 PM. Every WhatsApp button
+  opens a ready-made message to the club number and every Gmail button
+  addresses the club Gmail; tapping send delivers it there. The enquiry
+  form (validated) also saves the enquiry and notifies the admin, who can
+  mark it done or delete it.
 - **Forgot password** — enter your email, get a 6-digit reset code (shown on
   screen in this demo because there is no mail server, honestly labelled,
   with WhatsApp/Gmail send buttons), wrong codes are rejected, and the new
@@ -111,7 +116,10 @@ anywhere, offline, with zero setup. The data shapes mirror a real API
 (users / sessions / events / announcements / attendance / notifications /
 reviews / coaches / plans / payments / enquiries / settings), so
 swapping the store for REST or Supabase calls later would not require changing
-the pages. Use **Profile → Reset demo data** to restore the original sample club.
+the pages. Use **Profile → Reset demo data** to restore the original sample club
+(Sai's attendance 17/20 = 85%, review average 4.3★, coaches 22 years
+combined). The storage key is versioned (`rally-db-v3`) so older cached
+demo numbers are replaced automatically on refresh.
 
 ## Folder structure
 
@@ -168,7 +176,7 @@ RALLY/
 5. Post in **Club Talk**, reply to a thread, then open **Profile** for
    attendance and event history.
 6. Open **Reviews** (good up, bad down — try the Bad filter), **Coaches**
-   (WhatsApp a coach), **Plans** (renew Quarterly and watch Profile update)
+   (message the club about a coach), **Plans** (renew Quarterly and watch Profile update)
    and **Contact** (send an enquiry, then switch to Admin to see it).
 7. Log out and use **Forgot password** with `member@rally.club` — enter the
    6-digit code and sign in with the new password.

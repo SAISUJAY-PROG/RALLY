@@ -119,7 +119,7 @@ export default function Members() {
                   {member.sports.map((s) => <SportBadge key={s} sport={s} />)}
                 </div>
                 <p className="meta">{member.email}</p>
-                <p className="meta">{member.phone}</p>
+                <p className="meta">{member.plan ? `${member.plan} plan` : 'Membership plan pending'}</p>
                 <p className="muted small">Joined {fmtDate(member.joined)}</p>
                 {isAdmin && (
                   <div className="card-actions">
