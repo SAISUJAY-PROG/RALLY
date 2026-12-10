@@ -14,7 +14,7 @@ function useForm(initial) {
 export function MemberForm({ initial, onSave, onClose }) {
   const isNew = !initial?.id;
   const { values, errors, setErrors, set } = useForm({
-    name: '', email: '', phone: '', sport: 'Football', status: 'Active', password: 'member123',
+    name: '', email: '', phone: '', sport: 'Football', status: 'Active',
     ...initial,
   });
   const submit = (e) => {
@@ -24,7 +24,12 @@ export function MemberForm({ initial, onSave, onClose }) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errs.email = 'Enter a valid email address.';
     if (values.phone && !/^[0-9+ -]{10,15}$/.test(values.phone)) errs.phone = 'Enter a valid phone number.';
     setErrors(errs);
-    if (!Object.keys(errs).length) onSave({ ...values, name: values.name.trim(), email: values.email.trim().toLowerCase() });
+    if (!Object.keys(errs).length) {
+      // Never pass password fields through the form: new members get the
+      // temporary password hashed in Members.jsx, edits keep the old hash.
+      const { password, passwordHash, ...safe } = values;
+      onSave({ ...safe, name: values.name.trim(), email: values.email.trim().toLowerCase() });
+    }
   };
   return (
     <Modal title={isNew ? 'Add member' : 'Edit member'} onClose={onClose}>

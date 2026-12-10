@@ -20,7 +20,7 @@ export default function Auth({ go }) {
     go('dashboard');
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const errs = {};
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = 'Enter a valid email address.';
@@ -32,16 +32,16 @@ export default function Auth({ go }) {
     setErrors(errs);
     if (Object.keys(errs).length) return;
     const res = mode === 'login'
-      ? login(form.email, form.password, { role: 'member' })
-      : register(form);
+      ? await login(form.email, form.password, { role: 'member' })
+      : await register(form);
     if (res.error) setErrors({ form: res.error, adminPortal: !!res.wrongPortal });
     else finish(res.user);
   };
 
-  const demo = () => {
+  const demo = async () => {
     const creds = { email: 'member@rally.club', password: 'member123' };
     setForm((f) => ({ ...f, ...creds }));
-    const res = login(creds.email, creds.password, { role: 'member' });
+    const res = await login(creds.email, creds.password, { role: 'member' });
     if (res.user) finish(res.user);
     else setErrors({ form: res.error });
   };
@@ -60,7 +60,7 @@ export default function Auth({ go }) {
     toast(`Reset code generated for ${res.user.email}.`);
   };
 
-  const submitReset = (e) => {
+  const submitReset = async (e) => {
     e.preventDefault();
     const errs = {};
     if (resetForm.code.trim() !== reset.code) errs.code = 'That code is incorrect. Check the 6 digits and try again.';
@@ -68,7 +68,7 @@ export default function Auth({ go }) {
     if (resetForm.confirm !== resetForm.password) errs.confirm = 'Passwords do not match.';
     setErrors(errs);
     if (Object.keys(errs).length) return;
-    const res = resetPassword(reset.email, resetForm.password);
+    const res = await resetPassword(reset.email, resetForm.password);
     if (res.error) { setErrors({ form: res.error }); return; }
     setReset(null);
     setMode('login');
@@ -223,7 +223,7 @@ export default function Auth({ go }) {
                 <small>member@rally.club / member123</small>
               </button>
             </div>
-            <p className="hint">Demo data is stored locally in your browser (localStorage) — no backend is claimed.</p>
+            <p className="hint">Club data syncs to Supabase (with a local fallback if you are offline). Passwords are stored only as SHA-256 hashes.</p>
             <p className="admin-link-row">
               Are you the admin?{' '}
               <button type="button" className="text-btn" onClick={() => go('admin')}>

@@ -5,6 +5,7 @@ import {
   CoachCard, ContactSection, PlanCards, ReviewCard, avgRating,
 } from '../components/sections.jsx';
 import { Icon, Logo, SportBadge, Stars } from '../components/ui.jsx';
+import { SyncStatus } from '../components/Layout.jsx';
 
 const FEATURES = [
   { icon: Icon.users, title: 'Member management', text: 'A living directory of every member — sports, status and contact details, searchable in seconds.' },
@@ -282,6 +283,7 @@ export default function Landing({ go }) {
             </button>
           </div>
         </div>
+        <SyncStatus />
         <small>RALLY · Sports Club Management System · Team C3-3 — Safa · Sahana · Sai · Saksham</small>
       </footer>
     </div>

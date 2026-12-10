@@ -246,6 +246,15 @@ input:disabled { background: var(--cream-2); color: var(--muted); }
   font-weight: 850; font-size: .82rem; padding: 6px 13px; border-radius: 999px;
 }
 .role-admin { background: #ffe9db; border-color: var(--coral); }
+.sync-pill {
+  display: inline-block; margin: 10px 0 0; padding: 6px 12px; border-radius: 999px;
+  font-size: .8rem; font-weight: 800; color: #dff0da;
+  background: rgba(255,255,255,.08); border: 1.5px solid rgba(255,255,255,.25);
+}
+.sync-connected { color: #d9f99d; border-color: rgba(163,230,53,.55); }
+.sync-local { color: #ffd9c7; border-color: rgba(255,150,110,.55); }
+.sidebar .sync-pill { margin: 2px 0 10px; }
+.landing-footer .sync-pill { margin: 0 0 14px; }
 .topbar-user { background: none; border: 0; padding: 0; border-radius: 50%; transition: transform .2s; }
 .topbar-user:hover { transform: scale(1.08); }
 .page { max-width: 1160px; margin: 0 auto; padding: 30px 28px 60px; animation: pageIn .45s ease both; }

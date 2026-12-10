@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useStore } from '../lib/store.jsx';
-import { Notifications } from '../components/Layout.jsx';
+import { Notifications, SyncStatus } from '../components/Layout.jsx';
 import { EnquiriesPanel } from '../components/sections.jsx';
 import { Avatar, Field, Icon, Logo, StatCard } from '../components/ui.jsx';
 import { AdminDashboard, AdminSettings } from './Dashboard.jsx';
@@ -52,22 +52,22 @@ function AdminLogin({ go }) {
   const [errors, setErrors] = useState({});
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const errs = {};
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = 'Enter a valid email address.';
     if (form.password.length < 6) errs.password = 'Password must be at least 6 characters.';
     setErrors(errs);
     if (Object.keys(errs).length) return;
-    const res = login(form.email, form.password, { role: 'admin' });
+    const res = await login(form.email, form.password, { role: 'admin' });
     if (res.error) setErrors({ form: res.error, memberPortal: !!res.wrongPortal });
     else toast('Welcome to RALLY Admin.');
   };
 
-  const demo = () => {
+  const demo = async () => {
     const creds = { email: 'admin@rally.club', password: 'admin123' };
     setForm(creds);
-    const res = login(creds.email, creds.password, { role: 'admin' });
+    const res = await login(creds.email, creds.password, { role: 'admin' });
     if (res.error) setErrors({ form: res.error });
     else toast('Welcome to RALLY Admin.');
   };
@@ -222,6 +222,7 @@ function AdminConsole({ go }) {
             <small>Admin · {currentUser.email}</small>
           </div>
         </div>
+        <SyncStatus />
         <button className="btn btn-lime btn-block" onClick={() => go('landing')}>
           View website (Home)
         </button>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { SPORTS, todayIso } from '../lib/seed.js';
 import { uid, useStore } from '../lib/store.jsx';
+import { hashPassword } from '../lib/password.js';
 import { MemberForm } from '../components/forms.jsx';
 import { Avatar, ConfirmModal, Empty, Icon, SportBadge, StatusBadge, fmtDate } from '../components/ui.jsx';
 
@@ -25,16 +26,17 @@ export default function Members() {
         : a.name.localeCompare(b.name));
   }, [db.users, query, sport, status, sort]);
 
-  const saveMember = (values) => {
+  const saveMember = async (values) => {
     const duplicate = db.users.some(
       (u) => u.email === values.email && u.id !== (editing === 'new' ? null : editing.id),
     );
     if (duplicate) { toast('A member with this email already exists.', 'error'); return; }
     if (editing === 'new') {
+      const passwordHash = await hashPassword('member123');
       update((draft) => {
         draft.users.push({
           id: uid('u'), role: 'member', sports: [values.sport], joined: todayIso(),
-          color: '#1d7a4f', password: 'member123', ...values,
+          color: '#1d7a4f', passwordHash, ...values,
         });
         logActivity(draft, `${values.name} was added as a member (${values.sport})`);
         notify(draft, 'Welcome to the club', `${values.name} joined RALLY (${values.sport}).`);

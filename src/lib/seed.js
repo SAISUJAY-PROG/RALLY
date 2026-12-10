@@ -1,4 +1,15 @@
 // Realistic demo data for RALLY.
+//
+// DB_VERSION is stored inside the db as __v. The Supabase sync only adopts
+// cloud data whose __v matches, so a stale cloud row can never override a
+// newer app version. Bump it whenever the db shape changes.
+export const DB_VERSION = 5;
+
+// SHA-256 hashes of the two demo login passwords (admin123 / member123).
+// Plaintext passwords are never stored or synced to Supabase; other seeded
+// members have no login password at all.
+const ADMIN_PASSWORD_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
+const MEMBER_PASSWORD_HASH = '5600376e863d2f57a053518f324ad3840b0bc2348b573af281a7b7cbe7a228c6';
 // Dates are computed relative to "today" so upcoming / past items always
 // look correct whenever the demo is opened.
 
@@ -38,16 +49,16 @@ export const todayIso = () => iso(0);
 
 export function seedDb() {
   const users = [
-    { id: 'u-admin', name: 'RALLY Admin', email: 'admin@rally.club', password: 'admin123', role: 'admin', phone: '+91 9113555879', sport: 'Football', sports: ['Football'], status: 'Active', joined: iso(-420), color: '#123524' },
-    { id: 'u-sai', name: 'Sai Sujay', email: 'member@rally.club', password: 'member123', role: 'member', phone: '+91 9113555879', sport: 'Football', sports: ['Football', 'Athletics'], status: 'Active', joined: iso(-210), color: '#1d7a4f' },
-    { id: 'u-safa', name: 'Safa', email: 'safa@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Badminton', sports: ['Badminton'], status: 'Active', joined: iso(-180), color: '#7c3aed' },
-    { id: 'u-sahana', name: 'Sahana', email: 'sahana@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Athletics', sports: ['Athletics', 'Swimming'], status: 'Active', joined: iso(-165), color: '#0369a1' },
-    { id: 'u-saksham', name: 'Saksham', email: 'saksham@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Cricket', sports: ['Cricket', 'Football'], status: 'Active', joined: iso(-150), color: '#b45309' },
-    { id: 'u-divya', name: 'Divya Rao', email: 'divya@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Swimming', sports: ['Swimming'], status: 'Active', joined: iso(-120), color: '#0e7490' },
-    { id: 'u-karthik', name: 'Karthik M', email: 'karthik@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Basketball', sports: ['Basketball'], status: 'Active', joined: iso(-95), color: '#ea580c' },
-    { id: 'u-ananya', name: 'Ananya Iyer', email: 'ananya@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Badminton', sports: ['Badminton', 'Athletics'], status: 'Active', joined: iso(-60), color: '#db2777' },
-    { id: 'u-rohan', name: 'Rohan Shetty', email: 'rohan@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Football', sports: ['Football'], status: 'Paused', joined: iso(-300), color: '#475569' },
-    { id: 'u-meera', name: 'Meera Joseph', email: 'meera@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Cricket', sports: ['Cricket'], status: 'Active', joined: iso(-25), color: '#15803d' },
+    { id: 'u-admin', name: 'RALLY Admin', email: 'admin@rally.club', passwordHash: ADMIN_PASSWORD_HASH, role: 'admin', phone: '+91 9113555879', sport: 'Football', sports: ['Football'], status: 'Active', joined: iso(-420), color: '#123524' },
+    { id: 'u-sai', name: 'Sai Sujay', email: 'member@rally.club', passwordHash: MEMBER_PASSWORD_HASH, role: 'member', phone: '+91 9113555879', sport: 'Football', sports: ['Football', 'Athletics'], status: 'Active', joined: iso(-210), color: '#1d7a4f' },
+    { id: 'u-safa', name: 'Safa', email: 'safa@rally.club', role: 'member', phone: '', sport: 'Badminton', sports: ['Badminton'], status: 'Active', joined: iso(-180), color: '#7c3aed' },
+    { id: 'u-sahana', name: 'Sahana', email: 'sahana@rally.club', role: 'member', phone: '', sport: 'Athletics', sports: ['Athletics', 'Swimming'], status: 'Active', joined: iso(-165), color: '#0369a1' },
+    { id: 'u-saksham', name: 'Saksham', email: 'saksham@rally.club', role: 'member', phone: '', sport: 'Cricket', sports: ['Cricket', 'Football'], status: 'Active', joined: iso(-150), color: '#b45309' },
+    { id: 'u-divya', name: 'Divya Rao', email: 'divya@rally.club', role: 'member', phone: '', sport: 'Swimming', sports: ['Swimming'], status: 'Active', joined: iso(-120), color: '#0e7490' },
+    { id: 'u-karthik', name: 'Karthik M', email: 'karthik@rally.club', role: 'member', phone: '', sport: 'Basketball', sports: ['Basketball'], status: 'Active', joined: iso(-95), color: '#ea580c' },
+    { id: 'u-ananya', name: 'Ananya Iyer', email: 'ananya@rally.club', role: 'member', phone: '', sport: 'Badminton', sports: ['Badminton', 'Athletics'], status: 'Active', joined: iso(-60), color: '#db2777' },
+    { id: 'u-rohan', name: 'Rohan Shetty', email: 'rohan@rally.club', role: 'member', phone: '', sport: 'Football', sports: ['Football'], status: 'Paused', joined: iso(-300), color: '#475569' },
+    { id: 'u-meera', name: 'Meera Joseph', email: 'meera@rally.club', role: 'member', phone: '', sport: 'Cricket', sports: ['Cricket'], status: 'Active', joined: iso(-25), color: '#15803d' },
   ];
 
   const sessions = [
@@ -202,6 +213,7 @@ export function seedDb() {
   };
 
   return {
+    __v: DB_VERSION,
     users, sessions, events, announcements, messages, attendance, notifications, activity,
     coaches, reviews, plans: PLANS, payments, enquiries, settings,
   };

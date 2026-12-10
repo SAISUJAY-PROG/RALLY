@@ -28,8 +28,9 @@ npm run build    # production build into dist/
 npm run preview  # preview the production build locally
 ```
 
-Requirements: Node.js 18+ and npm. No other services, accounts or API keys are
-needed — the project runs fully offline after `npm install`.
+Requirements: Node.js 18+ and npm. No other setup is needed — the Supabase
+connection has built-in defaults (see the Supabase section below), and the
+app falls back to local data if you are offline.
 
 ## Demo accounts — two separate sign-ins
 
@@ -120,19 +121,53 @@ too. You can also create a brand-new member account from **Create Account**.
   empty states, confirmation dialogs for deletes, fully responsive layout with a
   mobile bottom navigation bar, and data that persists after refresh.
 
-## Honest note about the "backend"
+## Supabase backend
 
-This hackathon build has **no server backend and claims none**. Demo accounts
-and all club data are stored in the browser's `localStorage`
-(`src/lib/store.jsx` + seed data in `src/lib/seed.js`), so the project runs
-anywhere, offline, with zero setup. The data shapes mirror a real API
-(users / sessions / events / announcements / attendance / notifications /
-reviews / coaches / plans / payments / enquiries / settings), so
-swapping the store for REST or Supabase calls later would not require changing
-the pages. Use **Profile → Reset demo data** to restore the original sample club
-(Sai's attendance 17/20 = 85%, review average 4.3★, coaches 22 years
-combined). The storage key is versioned (`rally-db-v4`) so older cached
-demo numbers are replaced automatically on refresh.
+RALLY is connected to **Supabase** (Postgres). Because the Free Plan allows
+only 2 active projects, RALLY reuses Sai's existing project
+**sports-club-management-system** (Mumbai, `ap-south-1`) and stores its data
+in its own table, **`public.rally_state`** — completely separate from the
+older Apex tables in the same project.
+
+How the sync works (`src/lib/supabase.js` + `src/lib/store.jsx`):
+
+- The app renders immediately from local seed/`localStorage` data, then
+  fetches the single `rally_state` row (`id = 1`) in the background.
+- If the row's version (`__v`) matches the app, the cloud data is adopted
+  and cached locally; if there is no row (or a stale version), the current
+  local data is upserted as the cloud state.
+- Every later change (registration, review, announcement, payment,
+  enquiry, ...) is upserted back to Supabase, debounced by ~600ms — so a
+  change made on one device shows up on another after refresh.
+- A small status pill shows the honest state everywhere:
+  **"☁️ Supabase connected"**, **"Connecting to Supabase…"**, or
+  **"Local demo data (Supabase unreachable)"**. If the network drops, the
+  app keeps working on `localStorage` and retries on the next change — the
+  demo never breaks offline.
+- Passwords are never stored or synced in plaintext: only SHA-256 hashes
+  (`src/lib/password.js`) are kept.
+- **Profile → Reset demo data** restores the original sample club locally
+  *and* in Supabase (Sai's attendance 17/20 = 85%, review average 4.3★,
+  coaches 22 years combined). The local storage key is versioned
+  (`rally-db-v5`) so older cached demo data is replaced automatically.
+
+Configuration: the publishable (anon) key is safe to ship in frontend code —
+access is controlled by Row Level Security policies on the table, and the
+service-role/secret key is never used here. Defaults are built in so
+`npm run dev` works with zero setup; to override, copy `.env.example` to
+`.env`, or set these in **Vercel → Project Settings → Environment
+Variables**:
+
+```bash
+VITE_SUPABASE_URL=https://grdlmrilmjofgkqgbcbv.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_geM5QjwwaJ0bBMJP2x4n2w_vuum3g0o
+```
+
+Honest demo note: for the hackathon, `rally_state` uses public demo RLS
+policies (anyone with the publishable key can read/write the one demo row),
+and the whole club state is one JSONB document. A production version would
+use Supabase Auth for real accounts, per-user RLS policies, and normalized
+tables (users / sessions / events / registrations / attendance / ...).
 
 ## Folder structure
 
@@ -149,7 +184,9 @@ RALLY/
     ├── styles.css          # full design system (cream, forest, lime, coral)
     ├── lib/
     │   ├── seed.js         # sports catalogue + realistic demo data
-    │   └── store.jsx       # context store: auth, CRUD, toasts, notifications
+    │   ├── supabase.js     # Supabase client (publishable key, rally_state table)
+    │   ├── password.js     # SHA-256 password hashing (crypto.subtle)
+    │   └── store.jsx       # context store: auth, CRUD, Supabase sync, toasts
     ├── components/
     │   ├── Layout.jsx      # member sidebar, topbar, notification bell, mobile nav
     │   ├── ui.jsx          # logo, avatars, badges, modal, icons, helpers
@@ -177,7 +214,8 @@ RALLY/
 - **React 18** + **Vite 5** (fast local dev server, instant reload in VS Code)
 - Hand-written CSS design system — no UI framework, so every style is easy to
   explain in a viva
-- `localStorage` persistence for the demo data layer
+- **Supabase** (`@supabase/supabase-js`) — cloud sync of the club state to
+  the `rally_state` table, with `localStorage` as the offline cache/fallback
 
 ## Demo script (2 minutes)
 
@@ -198,6 +236,8 @@ RALLY/
    the member and see the change.
 7. Try the wrong door: admin credentials on the member sign-in (and member
    credentials on the Admin page) are rejected with guidance.
-8. Refresh the page — everything is still there.
+8. Refresh the page — everything is still there. Open the site on another
+   device/browser: the same data loads from Supabase (watch the
+   "☁️ Supabase connected" pill).
 
 Team C3-3 — Safa · Sahana · Sai · Saksham

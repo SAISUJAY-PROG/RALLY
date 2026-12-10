@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { todayIso } from '../lib/seed.js';
 import { uid, useStore } from '../lib/store.jsx';
+import { hashPassword } from '../lib/password.js';
 import { AnnouncementForm, EventForm, MemberForm, SessionForm } from '../components/forms.jsx';
 import { EventCard, SessionCard } from '../components/cards.jsx';
 import {
@@ -21,15 +22,16 @@ function useQuickActions() {
   const { db, update, toast, logActivity, notify, currentUser } = useStore();
   const [modal, setModal] = useState(null); // 'member' | 'session' | 'event' | 'announcement'
 
-  const saveMember = (values) => {
+  const saveMember = async (values) => {
     if (db.users.some((u) => u.email === values.email)) {
       toast('A member with this email already exists.', 'error');
       return;
     }
+    const passwordHash = await hashPassword('member123');
     update((draft) => {
       draft.users.push({
         id: uid('u'), role: 'member', sports: [values.sport], joined: todayIso(),
-        color: '#1d7a4f', password: 'member123', ...values,
+        color: '#1d7a4f', passwordHash, ...values,
       });
       logActivity(draft, `${values.name} was added as a member (${values.sport})`);
       notify(draft, 'Welcome to the club', `${values.name} joined RALLY (${values.sport}).`);

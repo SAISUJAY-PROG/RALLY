@@ -1,17 +1,29 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { seedDb } from './seed.js';
+import { DB_VERSION, seedDb } from './seed.js';
+import { RALLY_STATE_ID, RALLY_STATE_TABLE, supabase } from './supabase.js';
+import { hashPassword } from './password.js';
 
 // ---------------------------------------------------------------------------
-// RALLY demo store.
-// There is no backend in this hackathon build: all data lives in the
-// browser's localStorage so the demo works offline and survives refreshes.
-// The shape mirrors a real API (users / sessions / events / ...) so it can be
-// swapped for REST or Supabase calls later without changing the pages.
+// RALLY store, connected to Supabase.
+//
+// The app renders immediately from local seed/localStorage data, then syncs
+// with Supabase in the background:
+//   * On mount it fetches the single rally_state row (id = 1). If the row's
+//     version (__v) matches this app version, the cloud data is adopted and
+//     cached locally. If there is no row (or a stale version), the current
+//     local db is upserted as the new cloud state.
+//   * Every later change is upserted back, debounced by ~600ms.
+//   * lastSyncedRef remembers the exact JSON last read from / written to the
+//     cloud, so adopting cloud data never triggers a re-upsert loop.
+//   * If Supabase is unreachable the app keeps working on localStorage —
+//     the demo must never break offline. syncStatus tells the UI which
+//     mode we are in: 'connecting' | 'connected' | 'local'.
+// Passwords are only ever stored as SHA-256 hashes (see password.js).
 // ---------------------------------------------------------------------------
 
-// v4: members-only main website + separate Admin webpage. Bumping the key
-// discards older cached demo data (old admin person / role-switch state).
-const DB_KEY = 'rally-db-v4';
+// v5: Supabase sync + hashed passwords. Bumping the key discards older
+// cached demo data (which still held plaintext passwords).
+const DB_KEY = 'rally-db-v5';
 const SESSION_KEY = 'rally-session-v2';
 
 const StoreContext = createContext(null);
@@ -20,30 +32,36 @@ export const useStore = () => useContext(StoreContext);
 export const uid = (prefix = 'id') =>
   `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
+// Fill in any collections added in newer versions (reviews, coaches, plans,
+// payments, enquiries, ...) so older local/cloud data never crashes, and
+// strip any legacy plaintext password field defensively.
+function normalizeDb(parsed) {
+  const fresh = seedDb();
+  for (const key of Object.keys(fresh)) if (!parsed[key]) parsed[key] = fresh[key];
+  // Settings is an object: merge key-by-key so new fields get defaults
+  // while the admin's saved WhatsApp number / email are kept.
+  parsed.settings = { ...fresh.settings, ...(parsed.settings || {}) };
+  parsed.users = parsed.users.map((u) => {
+    const { password, ...rest } = u;
+    if (rest.role !== 'member' || rest.plan) return rest;
+    const seeded = fresh.users.find((x) => x.id === rest.id);
+    return {
+      ...rest,
+      plan: seeded?.plan || 'Monthly',
+      planExpiry: seeded?.planExpiry
+        || new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+    };
+  });
+  parsed.__v = DB_VERSION;
+  return parsed;
+}
+
 function loadDb() {
   try {
     const raw = localStorage.getItem(DB_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      const fresh = seedDb();
-      // Fill in any collections added in newer versions (reviews, coaches,
-      // plans, payments, enquiries, ...) so returning users never crash.
-      for (const key of Object.keys(fresh)) if (!parsed[key]) parsed[key] = fresh[key];
-      // Settings is an object: merge key-by-key so new fields get defaults
-      // while the admin's saved WhatsApp number / email are kept.
-      parsed.settings = { ...fresh.settings, ...(parsed.settings || {}) };
-      // Enrich members saved before membership plans existed.
-      parsed.users = parsed.users.map((u) => {
-        if (u.role !== 'member' || u.plan) return u;
-        const seeded = fresh.users.find((x) => x.id === u.id);
-        return {
-          ...u,
-          plan: seeded?.plan || 'Monthly',
-          planExpiry: seeded?.planExpiry
-            || new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
-        };
-      });
-      return parsed;
+      if (parsed && Array.isArray(parsed.users)) return normalizeDb(parsed);
     }
   } catch { /* fall through to seed */ }
   return seedDb();
@@ -54,9 +72,78 @@ export function StoreProvider({ children }) {
   const [currentUserId, setCurrentUserId] = useState(() => localStorage.getItem(SESSION_KEY));
   const [loginAlert, setLoginAlert] = useState(null); // user shown in the login-alert window
   const [toasts, setToasts] = useState([]);
+  const [syncStatus, setSyncStatus] = useState('connecting');
   const toastId = useRef(0);
 
-  useEffect(() => { localStorage.setItem(DB_KEY, JSON.stringify(db)); }, [db]);
+  // --- Supabase sync bookkeeping -------------------------------------------
+  const dbRef = useRef(db);
+  dbRef.current = db;
+  const lastSyncedRef = useRef(null); // exact JSON last read from / written to cloud
+  const cloudReadyRef = useRef(false); // initial fetch finished
+  const dirtyRef = useRef(false); // local change made before initial fetch finished
+  const syncTimerRef = useRef(null);
+
+  const pushToCloud = useCallback(async (dbObj, { force = false } = {}) => {
+    const json = JSON.stringify(dbObj);
+    if (!force && json === lastSyncedRef.current) return; // nothing new to send
+    try {
+      const { error } = await supabase
+        .from(RALLY_STATE_TABLE)
+        .upsert({ id: RALLY_STATE_ID, data: dbObj, updated_at: new Date().toISOString() });
+      if (error) throw error;
+      lastSyncedRef.current = json;
+      setSyncStatus('connected');
+    } catch {
+      // Offline or Supabase unreachable: keep working locally. The next
+      // change (or reset) retries the upsert.
+      setSyncStatus('local');
+    }
+  }, []);
+
+  // Initial cloud load: adopt matching cloud data, otherwise seed the cloud.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data: row, error } = await supabase
+          .from(RALLY_STATE_TABLE)
+          .select('data')
+          .eq('id', RALLY_STATE_ID)
+          .maybeSingle();
+        if (cancelled) return;
+        if (error) throw error;
+        cloudReadyRef.current = true;
+        const cloud = row?.data;
+        if (cloud && cloud.__v === DB_VERSION && Array.isArray(cloud.users) && !dirtyRef.current) {
+          // Adopt cloud state. Remember its exact JSON so the debounced
+          // upsert below sees "nothing new" and does not loop.
+          lastSyncedRef.current = JSON.stringify(cloud);
+          setDb(normalizeDb(JSON.parse(JSON.stringify(cloud))));
+          setSyncStatus('connected');
+        } else {
+          // No row yet, a stale version, or the user already changed data
+          // locally: make the cloud match what is on screen.
+          await pushToCloud(dbRef.current, { force: true });
+        }
+      } catch {
+        if (!cancelled) {
+          cloudReadyRef.current = true;
+          setSyncStatus('local');
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [pushToCloud]);
+
+  // Persist locally on every change; upsert to Supabase debounced.
+  useEffect(() => {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    if (!cloudReadyRef.current) return; // initial fetch decides adopt vs seed
+    clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = setTimeout(() => pushToCloud(dbRef.current), 600);
+    return () => clearTimeout(syncTimerRef.current);
+  }, [db, pushToCloud]);
+
   useEffect(() => {
     if (currentUserId) localStorage.setItem(SESSION_KEY, currentUserId);
     else localStorage.removeItem(SESSION_KEY);
@@ -75,7 +162,10 @@ export function StoreProvider({ children }) {
 
   // Generic immutable update + activity log + notification helpers.
   // Data is plain JSON, so a JSON clone is a safe deep copy everywhere.
-  const update = useCallback((fn) => setDb((prev) => fn(JSON.parse(JSON.stringify(prev)))), []);
+  const update = useCallback((fn) => {
+    dirtyRef.current = true;
+    setDb((prev) => fn(JSON.parse(JSON.stringify(prev))));
+  }, []);
 
   const logActivity = useCallback((draft, text) => {
     draft.activity.unshift({ id: uid('ac'), text, date: new Date().toISOString().slice(0, 10) });
@@ -93,9 +183,11 @@ export function StoreProvider({ children }) {
   // Portal-aware login: the member website only accepts members, the
   // separate Admin webpage only accepts the admin account. Correct
   // credentials on the wrong portal get clear guidance, not a session.
-  const login = useCallback((email, password, options = {}) => {
+  // Passwords are compared as SHA-256 hashes; plaintext is never stored.
+  const login = useCallback(async (email, password, options = {}) => {
+    const hash = await hashPassword(password);
     const user = db.users.find(
-      (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.password === password,
+      (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.passwordHash === hash,
     );
     if (!user) return { error: 'Invalid email or password. Check your details and try again.' };
     if (options.role && user.role !== options.role) {
@@ -125,22 +217,24 @@ export function StoreProvider({ children }) {
     return { user, code };
   }, [db.users]);
 
-  const resetPassword = useCallback((email, newPassword) => {
+  const resetPassword = useCallback(async (email, newPassword) => {
+    const passwordHash = await hashPassword(newPassword);
     let found = false;
     update((draft) => {
       const target = draft.users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
-      if (target) { target.password = newPassword; found = true; }
+      if (target) { target.passwordHash = passwordHash; delete target.password; found = true; }
       return draft;
     });
     return found ? { ok: true } : { error: 'Account not found. Please request a new code.' };
   }, [update]);
 
-  const register = useCallback(({ name, email, password, phone, sport }) => {
+  const register = useCallback(async ({ name, email, password, phone, sport }) => {
     if (db.users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase())) {
       return { error: 'An account with this email already exists. Please sign in.' };
     }
     const user = {
-      id: uid('u'), name: name.trim(), email: email.trim().toLowerCase(), password,
+      id: uid('u'), name: name.trim(), email: email.trim().toLowerCase(),
+      passwordHash: await hashPassword(password),
       role: 'member', phone: phone.trim(), sport, sports: [sport], status: 'Active',
       joined: new Date().toISOString().slice(0, 10), color: '#1d7a4f',
       plan: null, planExpiry: null,
@@ -158,15 +252,20 @@ export function StoreProvider({ children }) {
 
   const logout = useCallback(() => setCurrentUserId(null), []);
 
-  const resetDemo = useCallback(() => {
+  // Reset restores the seed locally AND in Supabase, so every device
+  // returns to the original sample club.
+  const resetDemo = useCallback(async () => {
+    const fresh = seedDb();
     localStorage.removeItem(DB_KEY);
-    setDb(seedDb());
+    dirtyRef.current = true;
+    setDb(fresh);
+    await pushToCloud(fresh, { force: true });
     toast('Demo data has been reset to the original sample club.');
-  }, [toast]);
+  }, [pushToCloud, toast]);
 
   const value = {
     db, update, toast, toasts, currentUser, login, register, logout,
-    logActivity, notify, resetDemo,
+    logActivity, notify, resetDemo, syncStatus,
     loginAlert, dismissLoginAlert, requestPasswordReset, resetPassword,
     isAdmin: currentUser?.role === 'admin',
   };

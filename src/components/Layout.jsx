@@ -16,6 +16,17 @@ const NAV = [
   { key: 'profile', label: 'Profile', icon: Icon.user },
 ];
 
+// Honest connection pill: cloud-synced, still connecting, or local-only.
+export function SyncStatus() {
+  const { syncStatus } = useStore();
+  const label = syncStatus === 'connected'
+    ? '☁️ Supabase connected'
+    : syncStatus === 'connecting'
+      ? 'Connecting to Supabase…'
+      : 'Local demo data (Supabase unreachable)';
+  return <p className={`sync-pill sync-${syncStatus}`}>{label}</p>;
+}
+
 export function Notifications() {
   const { db, update, currentUser } = useStore();
   const [open, setOpen] = useState(false);
@@ -98,6 +109,7 @@ export default function Layout({ route, go, children }) {
             <small>Club Member</small>
           </div>
         </div>
+        <SyncStatus />
         <button className="btn btn-outline-light btn-block"
           onClick={() => { logout(); go('landing'); }}>Log out</button>
       </aside>
