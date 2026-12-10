@@ -1,0 +1,54 @@
+import { useEffect, useState } from 'react';
+import { StoreProvider, useStore } from './lib/store.jsx';
+import Layout from './components/Layout.jsx';
+import { Toasts } from './components/ui.jsx';
+import Landing from './pages/Landing.jsx';
+import Auth from './pages/Auth.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import Schedule from './pages/Schedule.jsx';
+import Events from './pages/Events.jsx';
+import Members from './pages/Members.jsx';
+import Announcements from './pages/Announcements.jsx';
+import Profile from './pages/Profile.jsx';
+
+const APP_PAGES = {
+  dashboard: Dashboard,
+  schedule: Schedule,
+  events: Events,
+  members: Members,
+  announcements: Announcements,
+  profile: Profile,
+};
+
+function Router() {
+  const { currentUser } = useStore();
+  const [route, setRoute] = useState(() => (currentUser ? 'dashboard' : 'landing'));
+
+  // Keep the route sensible when the session changes (login / logout / demo switch).
+  useEffect(() => {
+    if (!currentUser && route !== 'landing' && route !== 'auth') setRoute('landing');
+  }, [currentUser, route]);
+
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [route]);
+
+  const go = (next) => setRoute(next);
+
+  if (route === 'landing') return <Landing go={go} />;
+  if (route === 'auth' && !currentUser) return <Auth go={go} />;
+
+  const Page = APP_PAGES[route] || Dashboard;
+  return (
+    <Layout route={APP_PAGES[route] ? route : 'dashboard'} go={go}>
+      <Page go={go} />
+    </Layout>
+  );
+}
+
+export default function App() {
+  return (
+    <StoreProvider>
+      <Router />
+      <Toasts />
+    </StoreProvider>
+  );
+}
