@@ -34,9 +34,12 @@ const APP_PAGES = {
 function Router() {
   const { currentUser } = useStore();
   const isAdmin = currentUser?.role === 'admin';
-  const [route, setRoute] = useState(() => (
-    !currentUser ? 'landing' : isAdmin ? 'admin' : 'dashboard'
-  ));
+  const [route, setRoute] = useState(() => {
+    const hash = window.location.hash.replace('#', '');
+    if (hash === 'admin') return 'admin';
+    if (hash === 'login') return 'auth';
+    return !currentUser ? 'landing' : isAdmin ? 'admin' : 'dashboard';
+  });
 
   // Keep the route sensible when the session changes (login / logout).
   // Admin sessions belong on the Admin webpage, never in the member app;
@@ -51,7 +54,25 @@ function Router() {
 
   useEffect(() => { window.scrollTo({ top: 0 }); }, [route]);
 
-  const go = (next) => setRoute(next);
+  const go = (next) => {
+    setRoute(next);
+    const hash = next === 'landing' ? '' : next === 'auth' ? 'login' : next;
+    if (window.location.hash.replace('#', '') !== hash) {
+      window.history.replaceState(null, '', hash ? `#${hash}` : window.location.pathname);
+    }
+  };
+
+  // Direct links: /#admin opens the Admin webpage, /#login the member login.
+  useEffect(() => {
+    const onHash = () => {
+      const hash = window.location.hash.replace('#', '');
+      if (hash === 'admin') setRoute('admin');
+      else if (hash === 'login') setRoute('auth');
+      else if (!hash) setRoute('landing');
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   if (route === 'landing') return <Landing go={go} />;
   if (route === 'admin') return <Admin go={go} />;
