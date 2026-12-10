@@ -9,6 +9,19 @@ schedules, events/tournaments, announcements, discussion, notifications and
 attendance**. The main website is for **club members**; the club **admin**
 runs everything from a **separate Admin webpage** with its own login.
 
+## Live links (use these for the demo)
+
+- **Live website (Vercel):** https://rally-sports-club.vercel.app
+- **Member login (direct):** https://rally-sports-club.vercel.app/#login
+- **Admin Dashboard (direct):** https://rally-sports-club.vercel.app/#admin
+- **Source code (GitHub):** https://github.com/SAISUJAY-PROG/RALLY
+- **Viva & test cases:** see `VIVA_AND_TEST_CASES.md` in this folder
+  (one sheet per exam role, demo order 4 Problem → 2 Demo → 3 Testing → 1 Viva)
+
+Deployment: Vercel is connected to the GitHub repo — every push to the
+`main` branch auto-builds (`npm run build`) and updates the live site.
+No manual upload is needed.
+
 ## Run it locally (VS Code)
 
 Open this `RALLY` folder in Visual Studio Code, open the integrated terminal
@@ -40,8 +53,9 @@ app falls back to local data if you are offline.
 | --- | --- | --- |
 | Club Member (Sai Sujay) | `member@rally.club` | `member123` |
 
-**Admin webpage** (landing-page footer → **Admin Login**, or "Are you the
-admin? Open Admin page" on the member sign-in page): admin only, with its
+**Admin webpage** (direct link https://rally-sports-club.vercel.app/#admin,
+landing-page footer → **Admin Login**, or "Are you the admin? Open Admin
+page" on the member sign-in page): admin only, with its
 own console to see and manage members, schedule, events, Club Talk,
 reviews, payments, enquiries and club settings.
 
@@ -216,6 +230,8 @@ RALLY/
   explain in a viva
 - **Supabase** (`@supabase/supabase-js`) — cloud sync of the club state to
   the `rally_state` table, with `localStorage` as the offline cache/fallback
+- **GitHub** — source code hosting (https://github.com/SAISUJAY-PROG/RALLY)
+- **Vercel** — hosting/deployment; auto-deploys on every push to `main`
 
 ## Demo script (2 minutes)
 
@@ -228,7 +244,8 @@ RALLY/
    **Coaches** (22 years combined; message the club about a coach),
    **Plans** (renew Quarterly and watch Profile update) and **Contact**
    (send an enquiry — it goes to the admin).
-5. Log out → landing footer → **Admin Login** → one-tap **Admin (demo)**.
+5. Log out → open the direct Admin link
+   (https://rally-sports-club.vercel.app/#admin) → one-tap **Admin (demo)**.
 6. Admin console: Overview stats (attendance 74/92 = 80%, revenue,
    enquiries, 4.3★), then Members / Schedule / Events / Club Talk /
    Reviews / Payments / Enquiries / Club Settings — e.g. publish an

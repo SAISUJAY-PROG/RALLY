@@ -1,0 +1,150 @@
+# SEE Viva & Test Cases — Team C3-3 (RALLY version)
+
+Safa (R25EJ127) · Sahana (R25EJ128) · Sai (R25EJ129) · Saksham (R25EJ130)
+Problem: "Sports clubs need a centralized platform for members, training
+schedules, events, and communication."
+Demo order: **4 Problem → 2 Demo → 3 Testing → 1 Viva**
+
+> ⚠️ Use THIS sheet if you demo **RALLY** (updated 10 Dec 2026 after the
+> Supabase + Vercel deployment). RALLY now HAS a live Supabase backend and is
+> hosted on Vercel: https://rally-sports-club.vercel.app
+> (member login: /#login · Admin Dashboard: /#admin ·
+> GitHub: https://github.com/SAISUJAY-PROG/RALLY) — do not say
+> "localStorage only / no backend" anymore; the screen (☁️ Supabase connected
+> pill) would contradict you. The older Apex guide is still a different site:
+> do not mix the two scripts.
+
+## The two user types in RALLY (say exactly this)
+
+1. **Club Member** — the main website: dashboard, schedule, events, Club Talk,
+   reviews, coaches, plans, contact, profile. Login: member@rally.club / member123
+2. **Admin** — a *separate Admin webpage* with its own login (footer → Admin
+   Login): overview, members, schedule, events, Club Talk, reviews, payments,
+   enquiries, club settings. Login: admin@rally.club / admin123
+
+Coaches are shown as a directory with contact buttons; they are not a login
+role in this build. If asked: "Coach and owner logins are future scope; the
+data model already stores coaches, so adding the role does not change pages."
+
+## Role 4 — Problem & solution (~1 minute)
+
+> Sports clubs manage members, schedules, events and announcements through
+> registers, phone calls and WhatsApp groups. Information gets missed,
+> schedules clash, members hear about changes late. RALLY brings everything
+> into one platform: members see their sessions, register for events and read
+> announcements in one place, and the admin runs the whole club from a
+> separate admin webpage. Every number agrees — attendance 17/20 = 85%,
+> reviews 4.3★, coaches 22 years combined — and every WhatsApp/Gmail button
+> reaches the club's real number and email.
+
+## Role 2 — Demo (~3 minutes; Sai suggested, confirm with the team)
+
+Follow the 8-step demo script in RALLY/README.md. Key moments: member login →
+register session + event → bell notification → Reviews Bad filter → logout →
+Admin Dashboard direct link (/#admin) → publish announcement / mark payment paid → back as
+member and show the change. Then the cloud moment: point at the
+"☁️ Supabase connected" pill, add a review on your phone, refresh the laptop —
+it appears, because both load the same data from Supabase. Finish with the
+"wrong door" test: admin credentials on the member login are rejected and
+pointed to the Admin page.
+
+## Role 3 — Test cases (speak these; mark Pass only for what you ran)
+
+Authentication & authorization
+1. Valid member login → member dashboard opens.
+2. Wrong password → rejected with error, no dashboard.
+3. Admin credentials on member login → rejected, guided to Admin page.
+4. Member credentials on Admin page → rejected.
+5. Empty email/password → validation message, no submit.
+6. Duplicate email registration → rejected.
+7. Forgot password: wrong 6-digit code rejected; correct code → new password
+   logs in, old password fails.
+
+Member functions
+8. Register for a training session → appears in My Sessions; cancel removes it.
+9. Register for an event → slot count decreases; cancel restores it.
+10. Reviews default order: good reviews up, bad down; Bad filter shows only
+    1–2★; average shows 4.3★.
+11. Choose/renew a membership plan → payment record created, Profile expiry updates.
+12. Send contact enquiry → success message; enquiry reaches Admin → Enquiries.
+13. Post in Club Talk and reply → both appear in the feed.
+14. Attendance in Profile reads 17/20 = 85% and matches the dashboard.
+
+Admin functions
+15. Admin adds a member → appears in member directory; edit and delete work.
+16. Admin creates a session/event → visible to member after re-login.
+17. Admin publishes announcement → member sees it + notification bell badge.
+18. Admin marks a pending payment Paid → revenue total updates.
+19. Admin deletes a review → gone from member Reviews page.
+20. Admin changes club WhatsApp in Club Settings → contact buttons use new number.
+
+Data & validation
+21. Refresh the page → data persists (loaded from Supabase; localStorage is
+    only the offline cache/fallback).
+22. Invalid email/phone in forms → inline validation error.
+23. WhatsApp button → opens chat to the club number +91 9113555879 with the
+    message pre-filled (user taps Send; automatic sending needs WhatsApp
+    Business API — future scope).
+24. Cross-device sync: add a review/announcement on one device → refresh a
+    second device → it appears (same Supabase `rally_state` table).
+25. Offline fallback: network off → site still opens with local data and the
+    pill shows "Local demo data"; changes sync again when back online.
+26. Deployment: push to GitHub main → Vercel auto-builds and the live site
+    https://rally-sports-club.vercel.app updates (no manual upload).
+
+Testing types to name: functional/black-box testing per user role,
+authentication & authorization testing, form validation testing, and data
+persistence checks after create/update/delete.
+
+## Role 1 — Viva answers
+
+- **Authentication vs authorization:** who you are vs what you may access.
+  RALLY separates them physically: member site and Admin webpage, sessions
+  never mix.
+- **Why React + Vite?** Component-based pages (src/pages, src/components),
+  fast dev server for VS Code demo, production build with `npm run build`.
+- **Where is the database?** Supabase — a ready-made cloud backend with a
+  PostgreSQL database. Our club data (members, sessions, events, reviews,
+  payments, enquiries) is stored in the `rally_state` table, so the same data
+  shows on phone and laptop. localStorage is only an offline backup.
+- **What is an API?** A messenger between two software — like a waiter between
+  you and the kitchen. Our website never touches the database directly; it
+  sends requests through the Supabase API, and the API saves/loads the data.
+- **Why Supabase?** We needed a cloud database shared across devices.
+  Supabase gives PostgreSQL plus ready APIs, so we did not build a separate
+  backend server. RLS (Row Level Security) rules on the table decide who can
+  read/write; the publishable/anon key in the frontend is safe because RLS
+  protects the data — the secret key is never exposed. Passwords are stored
+  SHA-256 hashed, never plain text.
+- **What is Vercel / deployment?** Vercel hosts our website on the internet:
+  https://rally-sports-club.vercel.app. Code is on GitHub; every push to the
+  main branch auto-builds (`npm run build`) and updates the live site — that
+  is deployment. It gives free HTTPS and fast loading via CDN.
+- **Full flow (memorize):** "User opens our Vercel link. Vercel serves the
+  React website. The website talks to Supabase through its API to load and
+  save club data in the PostgreSQL database. Code is on GitHub, and every
+  push auto-deploys through Vercel."
+- **CRUD:** Create/Read/Update/Delete — e.g. admin member management.
+- **Client-side validation:** quick feedback; a production server must
+  re-validate because browser checks can be bypassed.
+- **WhatsApp:** ready-made message, user taps Send, it reaches the club
+  number. Fully automatic needs WhatsApp Business API.
+- **Future scope:** normalized Supabase tables with foreign keys, Supabase
+  Auth with per-user RLS, coach/owner logins, online payment gateway,
+  WhatsApp Business API for automatic alerts, push notifications, QR
+  attendance, mobile app.
+
+## If asked: "How is this related to real-world applications?"
+
+Real platforms like **Playo** and **Hudle** (venue booking, find
+players/coaches, reviews, payments) and **TeamSnap** / **SportsEngine**
+(team scheduling, registration, payments, rosters) solve the same club
+problems. **Same as RALLY:** member management, schedules, events and
+registration, announcements/communication, memberships and payments,
+coaches and reviews, an admin dashboard, cloud data and a live deployed
+website. **Different:** those are big marketplaces with venue booking,
+real payment gateways, mobile apps and lakhs of users; RALLY manages
+**one club deeply**, uses demo checkout instead of real money, is a
+responsive website instead of a native app, and runs on a completely
+free stack (GitHub + Vercel + Supabase). That is the honest scope for a
+hackathon build, and the future-scope list above is how it grows.
