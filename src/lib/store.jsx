@@ -9,10 +9,10 @@ import { seedDb } from './seed.js';
 // swapped for REST or Supabase calls later without changing the pages.
 // ---------------------------------------------------------------------------
 
-// v3 forces a fresh, corrected demo seed (attendance, reviews, coaches,
-// club contact) instead of reusing older cached numbers from v1/v2.
-const DB_KEY = 'rally-db-v3';
-const SESSION_KEY = 'rally-session-v1';
+// v4: members-only main website + separate Admin webpage. Bumping the key
+// discards older cached demo data (old admin person / role-switch state).
+const DB_KEY = 'rally-db-v4';
+const SESSION_KEY = 'rally-session-v2';
 
 const StoreContext = createContext(null);
 export const useStore = () => useContext(StoreContext);
@@ -90,15 +90,25 @@ export function StoreProvider({ children }) {
     draft.notifications = draft.notifications.slice(0, 60);
   }, []);
 
+  // Portal-aware login: the member website only accepts members, the
+  // separate Admin webpage only accepts the admin account. Correct
+  // credentials on the wrong portal get clear guidance, not a session.
   const login = useCallback((email, password, options = {}) => {
     const user = db.users.find(
       (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.password === password,
     );
-    if (!user) return { error: 'Invalid email or password. Try a demo account below.' };
+    if (!user) return { error: 'Invalid email or password. Check your details and try again.' };
+    if (options.role && user.role !== options.role) {
+      return {
+        wrongPortal: true,
+        error: options.role === 'member'
+          ? 'This is the admin account. Admins sign in on the Admin page, not the member website.'
+          : 'This page is for the club admin only. Members sign in on the member website.',
+      };
+    }
     setCurrentUserId(user.id);
-    // Login-alert window (WhatsApp / Gmail ready-made buttons). The sidebar
-    // demo role-switch passes { silent: true } so it does not pop every time.
-    if (!options.silent) setLoginAlert(user);
+    // Login-alert window (WhatsApp / Gmail ready-made buttons) — members only.
+    if (!options.silent && user.role === 'member') setLoginAlert(user);
     return { user };
   }, [db.users]);
 
@@ -110,6 +120,7 @@ export function StoreProvider({ children }) {
   const requestPasswordReset = useCallback((email) => {
     const user = db.users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
     if (!user) return { error: 'No account found with this email. Check the spelling or create an account.' };
+    if (user.role === 'admin') return { error: 'Admins sign in on the Admin page. Use the Admin Login link instead.' };
     const code = String(Math.floor(100000 + Math.random() * 900000));
     return { user, code };
   }, [db.users]);

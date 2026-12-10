@@ -16,7 +16,7 @@ const NAV = [
   { key: 'profile', label: 'Profile', icon: Icon.user },
 ];
 
-function Notifications() {
+export function Notifications() {
   const { db, update, currentUser } = useStore();
   const [open, setOpen] = useState(false);
   const mine = useMemo(
@@ -74,20 +74,10 @@ function Notifications() {
   );
 }
 
+// Member-website layout. The admin never uses this shell — admin has a
+// separate Admin webpage (src/pages/Admin.jsx) with its own console.
 export default function Layout({ route, go, children }) {
-  const { currentUser, logout, login, toast } = useStore();
-  const isAdmin = currentUser.role === 'admin';
-
-  const switchRole = () => {
-    const target = isAdmin
-      ? { email: 'member@rally.club', password: 'member123' }
-      : { email: 'admin@rally.club', password: 'admin123' };
-    const res = login(target.email, target.password, { silent: true });
-    if (res.user) {
-      toast(`Demo switched to ${res.user.name} (${res.user.role === 'admin' ? 'Club Administrator' : 'Club Member'}).`);
-      go('dashboard');
-    }
-  };
+  const { currentUser, logout } = useStore();
 
   return (
     <div className="shell">
@@ -105,22 +95,18 @@ export default function Layout({ route, go, children }) {
           <Avatar user={currentUser} size={40} />
           <div>
             <strong>{currentUser.name}</strong>
-            <small>{isAdmin ? 'Club Administrator' : 'Club Member'}</small>
+            <small>Club Member</small>
           </div>
         </div>
-        <button className="btn btn-lime btn-block" onClick={switchRole}>
-          Demo: switch to {isAdmin ? 'Member' : 'Admin'}
-        </button>
-        <button className="btn btn-outline-light btn-block" onClick={logout}>Log out</button>
+        <button className="btn btn-outline-light btn-block"
+          onClick={() => { logout(); go('landing'); }}>Log out</button>
       </aside>
 
       <div className="shell-main">
         <header className="topbar">
           <div className="topbar-brand"><Logo onClick={() => go('landing')} /></div>
           <div className="topbar-right">
-            <span className={`role-chip ${isAdmin ? 'role-admin' : ''}`}>
-              {isAdmin ? 'Club Administrator' : 'Club Member'}
-            </span>
+            <span className="role-chip">Club Member</span>
             <Notifications />
             <button className="topbar-user" onClick={() => go('profile')} aria-label="Open profile">
               <Avatar user={currentUser} size={38} />

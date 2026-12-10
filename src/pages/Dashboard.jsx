@@ -10,11 +10,11 @@ import {
   Avatar, Empty, Field, Icon, SportBadge, Stars, StatCard, fmtDate, fmtMoney, fmtShort,
 } from '../components/ui.jsx';
 
+// Member dashboard only. The admin overview lives on the separate Admin
+// webpage, which imports AdminDashboard / AdminSettings from here.
 export default function Dashboard({ go }) {
-  const { db, currentUser, isAdmin } = useStore();
-  return isAdmin
-    ? <AdminDashboard db={db} go={go} />
-    : <MemberDashboard db={db} me={currentUser} go={go} />;
+  const { db, currentUser } = useStore();
+  return <MemberDashboard db={db} me={currentUser} go={go} />;
 }
 
 function useQuickActions() {
@@ -82,7 +82,7 @@ function useQuickActions() {
   return { open: setModal, modals };
 }
 
-function AdminSettings() {
+export function AdminSettings() {
   const { db, update, toast } = useStore();
   const [form, setForm] = useState({ ...db.settings });
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -130,7 +130,7 @@ function AdminSettings() {
   );
 }
 
-function AdminDashboard({ db, go }) {
+export function AdminDashboard({ db, go }) {
   const { open, modals } = useQuickActions();
   const today = todayIso();
   const members = db.users.filter((u) => u.role === 'member');
@@ -150,7 +150,7 @@ function AdminDashboard({ db, go }) {
     <>
       <div className="page-head">
         <div>
-          <span className="eyebrow">Club Administrator</span>
+          <span className="eyebrow">Admin</span>
           <h1>Club overview</h1>
           <p className="muted">Everything happening at your club, at a glance.</p>
         </div>
@@ -238,7 +238,7 @@ function AdminDashboard({ db, go }) {
         </section>
         <section className="panel">
           <div className="panel-head"><h2>Club enquiries</h2>
-            <button className="text-btn" onClick={() => go('contact')}>Contact page →</button></div>
+            <button className="text-btn" onClick={() => go('contact')}>All enquiries →</button></div>
           <EnquiriesPanel limit={3} />
         </section>
       </div>
@@ -252,7 +252,6 @@ function AdminDashboard({ db, go }) {
         </div>
       </section>
 
-      <AdminSettings />
       {modals}
     </>
   );

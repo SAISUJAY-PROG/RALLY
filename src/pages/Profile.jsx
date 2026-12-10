@@ -66,7 +66,7 @@ export default function Profile({ go }) {
         <div>
           <h2>{me.name}</h2>
           <p className="muted">
-            {me.role === 'admin' ? 'Club Administrator' : 'Club Member'} · {me.email}{me.phone ? ` · ${me.phone}` : ''}
+            Club Member · {me.email}{me.phone ? ` · ${me.phone}` : ''}
           </p>
           <div className="badge-row">
             <StatusBadge status={me.status} />

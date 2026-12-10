@@ -31,17 +31,17 @@ export default function Auth({ go }) {
     }
     setErrors(errs);
     if (Object.keys(errs).length) return;
-    const res = mode === 'login' ? login(form.email, form.password) : register(form);
-    if (res.error) setErrors({ form: res.error });
+    const res = mode === 'login'
+      ? login(form.email, form.password, { role: 'member' })
+      : register(form);
+    if (res.error) setErrors({ form: res.error, adminPortal: !!res.wrongPortal });
     else finish(res.user);
   };
 
-  const demo = (role) => {
-    const creds = role === 'admin'
-      ? { email: 'admin@rally.club', password: 'admin123' }
-      : { email: 'member@rally.club', password: 'member123' };
+  const demo = () => {
+    const creds = { email: 'member@rally.club', password: 'member123' };
     setForm((f) => ({ ...f, ...creds }));
-    const res = login(creds.email, creds.password);
+    const res = login(creds.email, creds.password, { role: 'member' });
     if (res.user) finish(res.user);
     else setErrors({ form: res.error });
   };
@@ -100,7 +100,7 @@ export default function Auth({ go }) {
           <h1>{mode === 'login' ? 'Welcome back' : mode === 'register' ? 'Join your club' : 'Forgot password'}</h1>
           <p className="muted">
             {mode === 'login'
-              ? 'Sign in as a Club Administrator or Club Member.'
+              ? 'Sign in to your club — sessions, events, announcements and more.'
               : mode === 'register'
                 ? 'Create a member account and start registering for sessions and events.'
                 : 'Enter your account email and we will generate a 6-digit reset code.'}
@@ -146,6 +146,11 @@ export default function Auth({ go }) {
                 </div>
               )}
               {errors.form && <p className="form-error field-wide">{errors.form}</p>}
+              {errors.adminPortal && (
+                <button type="button" className="btn btn-forest field-wide" onClick={() => go('admin')}>
+                  Open Admin page →
+                </button>
+              )}
               <button className="btn btn-primary btn-lg field-wide">
                 {mode === 'login' ? 'Sign In' : 'Create my account'}
               </button>
@@ -211,18 +216,20 @@ export default function Auth({ go }) {
           )}
 
           <div className="demo-box">
-            <p><strong>Hackathon demo accounts</strong> — one tap, no typing:</p>
-            <div className="demo-actions">
-              <button className="btn btn-forest" onClick={() => demo('admin')}>
-                Club Administrator
-                <small>admin@rally.club / admin123</small>
-              </button>
-              <button className="btn btn-ghost" onClick={() => demo('member')}>
+            <p><strong>Hackathon demo account</strong> — one tap, no typing:</p>
+            <div className="demo-actions demo-actions-single">
+              <button className="btn btn-forest" onClick={demo}>
                 Club Member (Sai)
                 <small>member@rally.club / member123</small>
               </button>
             </div>
             <p className="hint">Demo data is stored locally in your browser (localStorage) — no backend is claimed.</p>
+            <p className="admin-link-row">
+              Are you the admin?{' '}
+              <button type="button" className="text-btn" onClick={() => go('admin')}>
+                Open Admin page →
+              </button>
+            </p>
           </div>
         </div>
       </div>

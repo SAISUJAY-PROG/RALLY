@@ -352,6 +352,11 @@ export function EnquiriesPanel({ limit }) {
                 `Hi RALLY Sports Club,\n\nEnquiry from ${en.name} (${en.email}) about ${en.topic}:\n${en.message}\n\nPlease follow up with them.`)}>
               Send copy to club Gmail
             </a>
+            <a className="text-btn" target="_blank" rel="noreferrer"
+              href={waLink(db.settings.whatsapp,
+                `Hi RALLY Sports Club, enquiry follow-up — ${en.name} (${en.email}) asked about ${en.topic}: ${en.message}`)}>
+              Send copy on WhatsApp
+            </a>
             <button className="text-btn" onClick={() => toggleStatus(en)}>
               Mark {en.status === 'New' ? 'done' : 'new'}
             </button>
@@ -372,7 +377,7 @@ export function EnquiriesPanel({ limit }) {
 export function LoginAlertModal() {
   const { db, loginAlert, dismissLoginAlert } = useStore();
   if (!loginAlert) return null;
-  const role = loginAlert.role === 'admin' ? 'Club Administrator' : 'Club Member';
+  const role = 'Club Member';
   const time = new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
   const text = `RALLY login alert: ${loginAlert.name} (${loginAlert.email}) signed in as ${role} at ${time}. If this was not you, please contact the club office.`;
   return (

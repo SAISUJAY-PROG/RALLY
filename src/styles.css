@@ -643,3 +643,17 @@ input:disabled { background: var(--cream-2); color: var(--muted); }
   .footer-grid { grid-template-columns: 1fr; }
   .stats-band strong { font-size: 1.6rem; }
 }
+
+/* --- Separate Admin webpage --- */
+.admin-badge {
+  display: inline-block; align-self: flex-start;
+  background: var(--lime); color: var(--forest);
+  font-weight: 900; font-size: .78rem; letter-spacing: .14em;
+  text-transform: uppercase; padding: 5px 12px; border-radius: 999px;
+}
+.admin-side { gap: 14px; }
+.admin-sidebar .admin-badge { margin: 2px 4px 0; }
+.admin-topbar-title { font-size: 1.05rem; font-weight: 900; color: var(--forest); }
+.admin-link-row { margin-top: 14px; font-weight: 700; }
+.demo-actions-single { grid-template-columns: 1fr; }
+.landing-footer .btn { margin: 6px 8px 0 0; }

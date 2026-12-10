@@ -38,7 +38,7 @@ export const todayIso = () => iso(0);
 
 export function seedDb() {
   const users = [
-    { id: 'u-admin', name: 'Priya Nair', email: 'admin@rally.club', password: 'admin123', role: 'admin', phone: '+91 9113555879', sport: 'Football', sports: ['Football'], status: 'Active', joined: iso(-420), color: '#123524' },
+    { id: 'u-admin', name: 'RALLY Admin', email: 'admin@rally.club', password: 'admin123', role: 'admin', phone: '+91 9113555879', sport: 'Football', sports: ['Football'], status: 'Active', joined: iso(-420), color: '#123524' },
     { id: 'u-sai', name: 'Sai Sujay', email: 'member@rally.club', password: 'member123', role: 'member', phone: '+91 9113555879', sport: 'Football', sports: ['Football', 'Athletics'], status: 'Active', joined: iso(-210), color: '#1d7a4f' },
     { id: 'u-safa', name: 'Safa', email: 'safa@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Badminton', sports: ['Badminton'], status: 'Active', joined: iso(-180), color: '#7c3aed' },
     { id: 'u-sahana', name: 'Sahana', email: 'sahana@rally.club', password: 'member123', role: 'member', phone: '', sport: 'Athletics', sports: ['Athletics', 'Swimming'], status: 'Active', joined: iso(-165), color: '#0369a1' },
@@ -73,10 +73,10 @@ export function seedDb() {
   ];
 
   const announcements = [
-    { id: 'a1', title: 'New morning football batch', body: 'A new 6 AM football batch starts this week on the Main Turf. Check the Schedule page and register for your sessions.', category: 'Schedule update', date: iso(-1), author: 'Priya Nair' },
-    { id: 'a2', title: 'Inter-Club Football Cup — registrations open', body: 'Squad registrations for the Inter-Club Football Cup are open. Register from the Events page before slots fill up.', category: 'Event', date: iso(-2), author: 'Priya Nair' },
-    { id: 'a3', title: 'Pool maintenance on Sunday morning', body: 'The pool will open one hour later this Sunday for routine maintenance. The technique batch moves to 9 AM.', category: 'Notice', date: iso(-3), author: 'Priya Nair' },
-    { id: 'a4', title: 'Welcome to RALLY!', body: 'Our club now runs on RALLY — members, training schedules, events and announcements, all in one place. Say hello in the club discussion below.', category: 'Club news', date: iso(-6), author: 'Priya Nair' },
+    { id: 'a1', title: 'New morning football batch', body: 'A new 6 AM football batch starts this week on the Main Turf. Check the Schedule page and register for your sessions.', category: 'Schedule update', date: iso(-1), author: 'RALLY Admin' },
+    { id: 'a2', title: 'Inter-Club Football Cup — registrations open', body: 'Squad registrations for the Inter-Club Football Cup are open. Register from the Events page before slots fill up.', category: 'Event', date: iso(-2), author: 'RALLY Admin' },
+    { id: 'a3', title: 'Pool maintenance on Sunday morning', body: 'The pool will open one hour later this Sunday for routine maintenance. The technique batch moves to 9 AM.', category: 'Notice', date: iso(-3), author: 'RALLY Admin' },
+    { id: 'a4', title: 'Welcome to RALLY!', body: 'Our club now runs on RALLY — members, training schedules, events and announcements, all in one place. Say hello in the club discussion below.', category: 'Club news', date: iso(-6), author: 'RALLY Admin' },
   ];
 
   const messages = [
@@ -136,7 +136,7 @@ export function seedDb() {
 
   const activity = [
     { id: 'ac1', text: 'Sai Sujay registered for Inter-Club Football Cup', date: iso(0) },
-    { id: 'ac2', text: 'Priya Nair published “New morning football batch”', date: iso(-1) },
+    { id: 'ac2', text: 'RALLY Admin published “New morning football batch”', date: iso(-1) },
     { id: 'ac3', text: 'Safa started a discussion in Club Talk', date: iso(-1) },
     { id: 'ac4', text: 'Meera Joseph joined the club (Cricket)', date: iso(-2) },
     { id: 'ac5', text: 'Attendance marked for Football — Fitness Testing', date: iso(-2) },

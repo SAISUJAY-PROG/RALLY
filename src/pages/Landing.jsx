@@ -68,7 +68,12 @@ export default function Landing({ go }) {
   const topReviews = [...db.reviews].sort((a, b) => b.rating - a.rating || b.date.localeCompare(a.date)).slice(0, 3);
   const weekAhead = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
   const sessionsThisWeek = db.sessions.filter((x) => x.date >= todayIso() && x.date <= weekAhead).length;
-  const enterApp = (page) => go(currentUser ? page : 'auth');
+  const isAdminUser = currentUser?.role === 'admin';
+  // Members go into the member app; an admin session goes to the Admin
+  // webpage; visitors go to member sign-in.
+  const enterApp = (page) => go(!currentUser ? 'auth' : isAdminUser ? 'admin' : page);
+  const openHome = () => go(!currentUser ? 'auth' : isAdminUser ? 'admin' : 'dashboard');
+  const openLabel = !currentUser ? 'Login' : isAdminUser ? 'Open Admin page' : 'Open dashboard';
 
   return (
     <div className="landing">
@@ -82,8 +87,8 @@ export default function Landing({ go }) {
           <button onClick={() => scrollTo('reviews')}>Reviews</button>
           <button onClick={() => scrollTo('contact')}>Contact</button>
           <button onClick={() => scrollTo('about')}>About</button>
-          <button className="btn btn-primary" onClick={() => go(currentUser ? 'dashboard' : 'auth')}>
-            {currentUser ? 'Open dashboard' : 'Login'}
+          <button className="btn btn-primary" onClick={openHome}>
+            {openLabel}
           </button>
         </nav>
       </header>
@@ -97,7 +102,7 @@ export default function Landing({ go }) {
             in one friendly platform — so coaches coach, members play, and nobody misses a session.
           </p>
           <div className="hero-actions">
-            <button className="btn btn-primary btn-lg" onClick={() => go(currentUser ? 'dashboard' : 'auth')}>
+            <button className="btn btn-primary btn-lg" onClick={openHome}>
               Get Started
             </button>
             <button className="btn btn-ghost btn-lg" onClick={() => scrollTo('features')}>
@@ -145,7 +150,7 @@ export default function Landing({ go }) {
         <h2>From chaos to clubhouse in three steps</h2>
         <div className="steps">
           {[
-            ['1', 'Set up your club', 'The administrator adds members, coaches and sports. Everyone gets their own login and dashboard.'],
+            ['1', 'Set up your club', 'The admin adds members, coaches and sports from the Admin page. Every member gets their own login and dashboard.'],
             ['2', 'Plan the week', 'Training sessions and events are published once — members see them instantly and register in one tap.'],
             ['3', 'Keep everyone in the loop', 'Announcements, discussion and notifications mean schedule changes reach every member, every time.'],
           ].map(([n, title, text]) => (
@@ -234,8 +239,8 @@ export default function Landing({ go }) {
 
       <section className="cta">
         <h2>Ready to rally your club?</h2>
-        <p>Try the live demo — sign in as the administrator or as a member and explore everything.</p>
-        <button className="btn btn-lime btn-lg" onClick={() => go(currentUser ? 'dashboard' : 'auth')}>
+        <p>Try the live demo — sign in as a member and explore everything. The admin runs the club from a separate Admin page.</p>
+        <button className="btn btn-lime btn-lg" onClick={openHome}>
           Get Started — it’s free
         </button>
       </section>
@@ -269,8 +274,11 @@ export default function Landing({ go }) {
             <p className="footer-small">{db.settings.address}</p>
             <p className="footer-small">{db.settings.phone}<br />{db.settings.email}</p>
             <p className="footer-small">{db.settings.hours}</p>
-            <button className="btn btn-lime" onClick={() => go(currentUser ? 'dashboard' : 'auth')}>
-              {currentUser ? 'Open dashboard' : 'Login / Join'}
+            <button className="btn btn-lime" onClick={openHome}>
+              {currentUser ? openLabel : 'Login / Join'}
+            </button>
+            <button className="btn btn-outline-light" onClick={() => go('admin')}>
+              Admin Login
             </button>
           </div>
         </div>

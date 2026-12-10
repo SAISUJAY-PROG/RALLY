@@ -6,8 +6,8 @@ A centralized sports club management platform for the hackathon problem statemen
 
 RALLY gives a sports club one friendly home for its **members, training
 schedules, events/tournaments, announcements, discussion, notifications and
-attendance** — with separate experiences for the **Club Administrator** and
-**Club Members**.
+attendance**. The main website is for **club members**; the club **admin**
+runs everything from a **separate Admin webpage** with its own login.
 
 ## Run it locally (VS Code)
 
@@ -31,26 +31,39 @@ npm run preview  # preview the production build locally
 Requirements: Node.js 18+ and npm. No other services, accounts or API keys are
 needed — the project runs fully offline after `npm install`.
 
-## Demo accounts
+## Demo accounts — two separate sign-ins
 
-Use the one-tap demo buttons on the login page, or type them in:
+**Member website** (Get Started / Login): members only.
 
-| Role | Email | Password |
+| Who | Email | Password |
 | --- | --- | --- |
-| Club Administrator | `admin@rally.club` | `admin123` |
 | Club Member (Sai Sujay) | `member@rally.club` | `member123` |
 
-You can also create a brand-new member account from **Create Account**, and use
-**"Demo: switch to Member/Admin"** in the sidebar to flip roles during a demo.
+**Admin webpage** (landing-page footer → **Admin Login**, or "Are you the
+admin? Open Admin page" on the member sign-in page): admin only, with its
+own console to see and manage members, schedule, events, Club Talk,
+reviews, payments, enquiries and club settings.
+
+| Who | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@rally.club` | `admin123` |
+
+Both pages have a one-tap demo button. The two sign-ins are kept apart on
+purpose: admin credentials on the member website are rejected with a link
+to the Admin page, and member credentials on the Admin page are rejected
+too. You can also create a brand-new member account from **Create Account**.
 
 ## What is implemented
 
 - **Landing page** — startup-style hero ("Everything your club needs. All in one
   place."), features, how-it-works, sports showcase, call-to-action and footer.
-- **Authentication & roles** — login and registration with validation, two roles
-  (Club Administrator / Club Member), demo accounts and one-tap role switching.
-- **Admin dashboard** — member/session/event/attendance stats, recent
-  announcements, recent club activity and quick actions.
+- **Member authentication** — login, registration and forgot-password with
+  validation, a one-tap member demo account and a login-alert window.
+- **Separate Admin webpage** — its own admin login and console (Overview,
+  Members, Schedule, Events, Club Talk, Reviews, Payments, Enquiries,
+  Club Settings) with stats, recent activity, quick actions and a
+  notification bell. Reached from the landing footer (**Admin Login**) or
+  the member sign-in page; admin and member sessions never mix.
 - **Member dashboard** — personalised welcome, my sessions, upcoming events,
   announcements, attendance summary and registered sports.
 - **Training schedule** — calendar (month grid) and list views, sport/date/search
@@ -118,7 +131,7 @@ reviews / coaches / plans / payments / enquiries / settings), so
 swapping the store for REST or Supabase calls later would not require changing
 the pages. Use **Profile → Reset demo data** to restore the original sample club
 (Sai's attendance 17/20 = 85%, review average 4.3★, coaches 22 years
-combined). The storage key is versioned (`rally-db-v3`) so older cached
+combined). The storage key is versioned (`rally-db-v4`) so older cached
 demo numbers are replaced automatically on refresh.
 
 ## Folder structure
@@ -132,21 +145,22 @@ RALLY/
 │   └── favicon.svg         # RALLY ball logo
 └── src/
     ├── main.jsx            # React entry point
-    ├── App.jsx             # tiny router (landing / auth / app pages)
+    ├── App.jsx             # tiny router (landing / member app / Admin page)
     ├── styles.css          # full design system (cream, forest, lime, coral)
     ├── lib/
     │   ├── seed.js         # sports catalogue + realistic demo data
     │   └── store.jsx       # context store: auth, CRUD, toasts, notifications
     ├── components/
-    │   ├── Layout.jsx      # sidebar, topbar, notification bell, mobile nav
+    │   ├── Layout.jsx      # member sidebar, topbar, notification bell, mobile nav
     │   ├── ui.jsx          # logo, avatars, badges, modal, icons, helpers
     │   ├── forms.jsx       # member / session / event / announcement forms
     │   ├── cards.jsx       # session & event cards with register/cancel
     │   └── sections.jsx    # reviews, coaches, plans, contact, payments, login alert
     └── pages/
         ├── Landing.jsx     # marketing home page
-        ├── Auth.jsx        # login / register / demo accounts
-        ├── Dashboard.jsx   # admin overview + member home
+        ├── Auth.jsx        # member login / register / forgot password
+        ├── Admin.jsx       # SEPARATE Admin webpage: admin login + console
+        ├── Dashboard.jsx   # member home (+ admin overview used by Admin page)
         ├── Schedule.jsx    # calendar + list, filters, attendance marking
         ├── Events.jsx      # upcoming/past events, registration
         ├── Members.jsx     # searchable member directory
@@ -154,7 +168,7 @@ RALLY/
         ├── Reviews.jsx     # star reviews, filters, add review
         ├── Coaches.jsx     # coach directory with WhatsApp contact
         ├── Membership.jsx  # plans, choose/renew, payments, revenue
-        ├── Contact.jsx     # contact info, enquiry form, admin enquiries
+        ├── Contact.jsx     # contact info + enquiry form
         └── Profile.jsx     # profile, membership, payments, history
 ```
 
@@ -167,19 +181,23 @@ RALLY/
 
 ## Demo script (2 minutes)
 
-1. Landing page → **Get Started** → one-tap **Club Administrator** demo login.
-2. Dashboard stats → quick-add a member, a session and an announcement
-   (watch the notification bell badge grow).
-3. **Demo: switch to Member** in the sidebar.
-4. Register for a training session and an event; check the bell for the
-   registration confirmation.
-5. Post in **Club Talk**, reply to a thread, then open **Profile** for
-   attendance and event history.
-6. Open **Reviews** (good up, bad down — try the Bad filter), **Coaches**
-   (message the club about a coach), **Plans** (renew Quarterly and watch Profile update)
-   and **Contact** (send an enquiry, then switch to Admin to see it).
-7. Log out and use **Forgot password** with `member@rally.club` — enter the
-   6-digit code and sign in with the new password.
+1. Landing page → **Get Started** → one-tap **Club Member (Sai)** demo login.
+2. Member dashboard → register for a training session and an event; check
+   the bell for the registration confirmation.
+3. Post in **Club Talk**, reply to a thread, then open **Profile** for
+   attendance (17/20 = 85%) and event history.
+4. Open **Reviews** (4.3★, good up / bad down — try the Bad filter),
+   **Coaches** (22 years combined; message the club about a coach),
+   **Plans** (renew Quarterly and watch Profile update) and **Contact**
+   (send an enquiry — it goes to the admin).
+5. Log out → landing footer → **Admin Login** → one-tap **Admin (demo)**.
+6. Admin console: Overview stats (attendance 74/92 = 80%, revenue,
+   enquiries, 4.3★), then Members / Schedule / Events / Club Talk /
+   Reviews / Payments / Enquiries / Club Settings — e.g. publish an
+   announcement or mark a payment paid, log out of Admin, sign back in as
+   the member and see the change.
+7. Try the wrong door: admin credentials on the member sign-in (and member
+   credentials on the Admin page) are rejected with guidance.
 8. Refresh the page — everything is still there.
 
 Team C3-3 — Safa · Sahana · Sai · Saksham
