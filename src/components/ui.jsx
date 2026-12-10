@@ -17,6 +17,25 @@ export const fmtTime = (t) => {
 };
 export const initials = (name) =>
   name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+export const fmtMoney = (amount) => `₹${Number(amount).toLocaleString('en-IN')}`;
+
+/* Ready-made message links. Tapping opens WhatsApp / Gmail with the text
+   pre-filled; the user presses send. Fully automatic sending would need
+   the WhatsApp Business API / a mail service, which this demo does not claim. */
+export const waLink = (number, text) =>
+  `https://wa.me/${String(number).replace(/[^0-9]/g, '')}?text=${encodeURIComponent(text)}`;
+export const gmailLink = (to, subject, body) =>
+  `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+export function Stars({ rating, size = 17 }) {
+  return (
+    <span className="stars" role="img" aria-label={`${rating} out of 5 stars`} style={{ fontSize: size }}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span key={n} className={n <= Math.round(rating) ? 'star-on' : 'star-off'}>★</span>
+      ))}
+    </span>
+  );
+}
 
 /* ---------- brand ---------- */
 export function Logo({ light = false, onClick }) {
@@ -147,4 +166,9 @@ export const Icon = {
   check: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="m4.5 12.5 5 5 10-11" /></svg>,
   plus: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>,
   search: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>,
+  star: <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z" /></svg>,
+  mail: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></svg>,
+  phone: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>,
+  card: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M7 15h4" /></svg>,
+  whistle: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10" cy="14" r="6" /><path d="M10 8V5h9l-2 5h-4.5M10 14h.01" /></svg>,
 };

@@ -1,6 +1,10 @@
-import { SPORTS, sportMeta } from '../lib/seed.js';
+import { useState } from 'react';
+import { SPORTS, sportMeta, todayIso } from '../lib/seed.js';
 import { useStore } from '../lib/store.jsx';
-import { Icon, Logo, SportBadge } from '../components/ui.jsx';
+import {
+  CoachCard, ContactSection, PlanCards, ReviewCard, avgRating,
+} from '../components/sections.jsx';
+import { Icon, Logo, SportBadge, Stars } from '../components/ui.jsx';
 
 const FEATURES = [
   { icon: Icon.users, title: 'Member management', text: 'A living directory of every member — sports, status and contact details, searchable in seconds.' },
@@ -9,6 +13,9 @@ const FEATURES = [
   { icon: Icon.chat, title: 'Club communication', text: 'Announcements and a club discussion feed, so nothing gets lost in scattered chat groups.' },
   { icon: Icon.bell, title: 'Smart notifications', text: 'Schedule changes, new events and registration confirmations land in one tidy inbox.' },
   { icon: Icon.check, title: 'Attendance tracking', text: 'See who showed up, spot patterns early and celebrate your most consistent members.' },
+  { icon: Icon.whistle, title: 'Meet the coaches', text: 'Six specialist coaches with bios, experience and one-tap WhatsApp contact for every sport.' },
+  { icon: Icon.star, title: 'Member reviews', text: 'Honest star ratings from real members — good reviews up top, every voice heard.' },
+  { icon: Icon.card, title: 'Membership plans', text: 'Monthly, quarterly and yearly plans with payment history and expiry tracking built in.' },
 ];
 
 function HeroArt() {
@@ -44,10 +51,24 @@ function HeroArt() {
   );
 }
 
+const FAQS = [
+  ['How do I join the club?', 'Create a member account, pick your sport, then choose a membership plan (Monthly ₹1,000, Quarterly ₹2,700 or Yearly ₹9,600). You can register for training sessions and events immediately.'],
+  ['Can I try before joining?', 'Yes — send an enquiry from the contact section or WhatsApp the club office and we will book you a free trial session with the coach of your sport.'],
+  ['What sports are offered?', 'Football, Cricket, Badminton, Basketball, Athletics and Swimming — each with a specialist coach, weekly training sessions and club events.'],
+  ['How do schedule changes reach me?', 'Announcements, club discussion and the notification bell inside RALLY. Coaches can also be reached directly on WhatsApp from the Coaches page.'],
+  ['Can I pause or renew my membership?', 'Yes. Renew any plan from the Plans page — your expiry extends automatically and every payment is recorded in your profile.'],
+];
+
 export default function Landing({ go }) {
   const { db, currentUser } = useStore();
+  const [openFaq, setOpenFaq] = useState(0);
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   const memberCount = db.users.filter((u) => u.role === 'member').length;
+  const average = avgRating(db.reviews);
+  const topReviews = [...db.reviews].sort((a, b) => b.rating - a.rating || b.date.localeCompare(a.date)).slice(0, 3);
+  const weekAhead = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  const sessionsThisWeek = db.sessions.filter((x) => x.date >= todayIso() && x.date <= weekAhead).length;
+  const enterApp = (page) => go(currentUser ? page : 'auth');
 
   return (
     <div className="landing">
@@ -56,6 +77,10 @@ export default function Landing({ go }) {
         <nav>
           <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Home</button>
           <button onClick={() => scrollTo('features')}>Features</button>
+          <button onClick={() => scrollTo('coaches')}>Coaches</button>
+          <button onClick={() => scrollTo('plans')}>Plans</button>
+          <button onClick={() => scrollTo('reviews')}>Reviews</button>
+          <button onClick={() => scrollTo('contact')}>Contact</button>
           <button onClick={() => scrollTo('about')}>About</button>
           <button className="btn btn-primary" onClick={() => go(currentUser ? 'dashboard' : 'auth')}>
             {currentUser ? 'Open dashboard' : 'Login'}
@@ -83,12 +108,21 @@ export default function Landing({ go }) {
             <span><strong>{memberCount}</strong> members</span>
             <span><strong>{db.sessions.length}</strong> sessions planned</span>
             <span><strong>{db.events.length}</strong> club events</span>
+            <span><strong>{average ? average.toFixed(1) : '—'}★</strong> member rating</span>
           </div>
           <div className="hero-sports">
             {SPORTS.map((s) => <SportBadge key={s.name} sport={s.name} />)}
           </div>
         </div>
         <HeroArt />
+      </section>
+
+      <section className="stats-band" aria-label="Club statistics">
+        <div><strong>{memberCount}</strong><small>Registered members</small></div>
+        <div><strong>{SPORTS.length}</strong><small>Sports &amp; specialist coaches</small></div>
+        <div><strong>{sessionsThisWeek}</strong><small>Training sessions this week</small></div>
+        <div><strong>{db.events.filter((e) => e.date >= todayIso()).length}</strong><small>Upcoming events</small></div>
+        <div><strong>{average ? average.toFixed(1) : '—'}★</strong><small>Average of {db.reviews.length} reviews</small></div>
       </section>
 
       <section id="features" className="section">
@@ -132,6 +166,72 @@ export default function Landing({ go }) {
         </div>
       </section>
 
+      <section id="coaches" className="section">
+        <span className="eyebrow">Meet the coaches</span>
+        <h2>Learn from people who have played it</h2>
+        <p className="section-lead">A specialist coach for every sport — tap WhatsApp to ask about
+          batches, trials or your technique.</p>
+        <div className="cards-grid" style={{ marginTop: 28 }}>
+          {db.coaches.slice(0, 3).map((c) => <CoachCard key={c.id} coach={c} />)}
+        </div>
+        <div className="section-cta">
+          <button className="btn btn-primary btn-lg" onClick={() => enterApp('coaches')}>
+            Meet all {db.coaches.length} coaches
+          </button>
+        </div>
+      </section>
+
+      <section id="plans" className="section">
+        <span className="eyebrow">Membership plans</span>
+        <h2>Simple plans, serious sport</h2>
+        <p className="section-lead">Every plan covers training sessions, event registration,
+          announcements and attendance tracking. No hidden charges.</p>
+        <div style={{ marginTop: 28 }}>
+          <PlanCards onChoose={() => enterApp('plans')} />
+        </div>
+      </section>
+
+      <section id="reviews" className="section">
+        <span className="eyebrow">Member reviews</span>
+        <h2>Rated {average ? average.toFixed(1) : '—'}★ by our members</h2>
+        <p className="section-lead">The best of {db.reviews.length} honest member reviews —
+          read them all, including the critical ones, inside RALLY.</p>
+        <div className="cards-grid" style={{ marginTop: 28 }}>
+          {topReviews.map((r) => <ReviewCard key={r.id} review={r} />)}
+        </div>
+        <div className="section-cta">
+          <Stars rating={average} size={22} />
+          <button className="btn btn-primary btn-lg" onClick={() => enterApp('reviews')}>
+            Read all reviews
+          </button>
+        </div>
+      </section>
+
+      <section id="faq" className="section">
+        <span className="eyebrow">Questions</span>
+        <h2>Frequently asked questions</h2>
+        <div className="faq-list">
+          {FAQS.map(([question, answer], i) => (
+            <div key={question} className={`faq-item ${openFaq === i ? 'open' : ''}`}>
+              <button className="faq-question" onClick={() => setOpenFaq(openFaq === i ? -1 : i)}
+                aria-expanded={openFaq === i}>
+                {question}<span>{openFaq === i ? '−' : '+'}</span>
+              </button>
+              {openFaq === i && <p className="faq-answer">{answer}</p>}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="contact" className="section">
+        <span className="eyebrow">Contact</span>
+        <h2>Visit, call or message the club</h2>
+        <p className="section-lead">Trials, membership, kids coaching, events — the club office replies fast.</p>
+        <div style={{ marginTop: 28 }}>
+          <ContactSection />
+        </div>
+      </section>
+
       <section className="cta">
         <h2>Ready to rally your club?</h2>
         <p>Try the live demo — sign in as the administrator or as a member and explore everything.</p>
@@ -141,13 +241,39 @@ export default function Landing({ go }) {
       </section>
 
       <footer className="landing-footer">
-        <Logo light onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
-        <p>Your Club, Your People, Your Game.</p>
-        <nav>
-          <button onClick={() => scrollTo('features')}>Features</button>
-          <button onClick={() => scrollTo('about')}>About</button>
-          <button onClick={() => go('auth')}>Login</button>
-        </nav>
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <Logo light onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+            <p>Your Club, Your People, Your Game.</p>
+            <p className="footer-small">Members, training schedules, events and communication —
+              one friendly home for the whole sports club.</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <nav className="footer-links">
+              <button onClick={() => scrollTo('features')}>Features</button>
+              <button onClick={() => scrollTo('coaches')}>Coaches</button>
+              <button onClick={() => scrollTo('plans')}>Membership plans</button>
+              <button onClick={() => scrollTo('reviews')}>Reviews</button>
+              <button onClick={() => scrollTo('faq')}>FAQ</button>
+            </nav>
+          </div>
+          <div>
+            <h4>Sports</h4>
+            <div className="footer-sports">
+              {SPORTS.map((s) => <SportBadge key={s.name} sport={s.name} />)}
+            </div>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <p className="footer-small">{db.settings.address}</p>
+            <p className="footer-small">{db.settings.phone}<br />{db.settings.email}</p>
+            <p className="footer-small">{db.settings.hours}</p>
+            <button className="btn btn-lime" onClick={() => go(currentUser ? 'dashboard' : 'auth')}>
+              {currentUser ? 'Open dashboard' : 'Login / Join'}
+            </button>
+          </div>
+        </div>
         <small>RALLY · Sports Club Management System · Team C3-3 — Safa · Sahana · Sai · Saksham</small>
       </footer>
     </div>

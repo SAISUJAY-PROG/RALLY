@@ -10,6 +10,11 @@ import Events from './pages/Events.jsx';
 import Members from './pages/Members.jsx';
 import Announcements from './pages/Announcements.jsx';
 import Profile from './pages/Profile.jsx';
+import Reviews from './pages/Reviews.jsx';
+import Coaches from './pages/Coaches.jsx';
+import Membership from './pages/Membership.jsx';
+import Contact from './pages/Contact.jsx';
+import { LoginAlertModal } from './components/sections.jsx';
 
 const APP_PAGES = {
   dashboard: Dashboard,
@@ -17,6 +22,10 @@ const APP_PAGES = {
   events: Events,
   members: Members,
   announcements: Announcements,
+  reviews: Reviews,
+  coaches: Coaches,
+  plans: Membership,
+  contact: Contact,
   profile: Profile,
 };
 
@@ -34,7 +43,7 @@ function Router() {
   const go = (next) => setRoute(next);
 
   if (route === 'landing') return <Landing go={go} />;
-  if (route === 'auth' && !currentUser) return <Auth go={go} />;
+  if (!currentUser) return route === 'auth' ? <Auth go={go} /> : <Landing go={go} />;
 
   const Page = APP_PAGES[route] || Dashboard;
   return (
@@ -48,6 +57,7 @@ export default function App() {
   return (
     <StoreProvider>
       <Router />
+      <LoginAlertModal />
       <Toasts />
     </StoreProvider>
   );

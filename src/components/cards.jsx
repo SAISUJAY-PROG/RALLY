@@ -36,7 +36,9 @@ function useRegistration(kind) {
 }
 
 export function SessionCard({ session, onEdit, onDelete }) {
-  const { currentUser, isAdmin } = useStore();
+  const { currentUser, isAdmin, db } = useStore();
+  const memberNames = session.registered
+    .map((id) => db.users.find((u) => u.id === id)?.name).filter(Boolean);
   const toggle = useRegistration('session');
   const joined = session.registered.includes(currentUser.id);
   const full = session.registered.length >= session.capacity;
@@ -54,7 +56,12 @@ export function SessionCard({ session, onEdit, onDelete }) {
       <div className="slot-bar" aria-label={`${session.registered.length} of ${session.capacity} spots filled`}>
         <i style={{ width: `${Math.min(100, (session.registered.length / session.capacity) * 100)}%` }} />
       </div>
-      <p className="muted small">{session.registered.length}/{session.capacity} spots filled{full && !joined ? ' · Full' : ''}</p>
+      <p className="muted small">
+        {session.registered.length}/{session.capacity} spots filled
+        {!past && !full && <> · {session.capacity - session.registered.length} spots left</>}
+        {full && !joined ? ' · Full' : ''}
+        {memberNames.length > 0 && <> · {memberNames.join(', ')}</>}
+      </p>
       <div className="card-actions">
         {!isAdmin && !past && (
           <button className={`btn ${joined ? 'btn-ghost' : 'btn-primary'}`} disabled={full && !joined} onClick={() => toggle(session)}>
@@ -103,7 +110,7 @@ export function EventCard({ event, onEdit, onDelete }) {
         <div className="slot-bar"><i style={{ width: `${Math.min(100, (event.registered.length / event.slots) * 100)}%` }} /></div>
         <p className="muted small">
           {event.registered.length}/{event.slots} registered
-          {isAdmin && names.length > 0 && <> · {names.join(', ')}</>}
+          {names.length > 0 && <> · {names.join(', ')}</>}
         </p>
         <div className="card-actions">
           {!isAdmin && !past && (

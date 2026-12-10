@@ -24,8 +24,23 @@ function loadDb() {
     if (raw) {
       const parsed = JSON.parse(raw);
       const fresh = seedDb();
-      // Fill in any collections added in newer versions.
+      // Fill in any collections added in newer versions (reviews, coaches,
+      // plans, payments, enquiries, ...) so returning users never crash.
       for (const key of Object.keys(fresh)) if (!parsed[key]) parsed[key] = fresh[key];
+      // Settings is an object: merge key-by-key so new fields get defaults
+      // while the admin's saved WhatsApp number / email are kept.
+      parsed.settings = { ...fresh.settings, ...(parsed.settings || {}) };
+      // Enrich members saved before membership plans existed.
+      parsed.users = parsed.users.map((u) => {
+        if (u.role !== 'member' || u.plan) return u;
+        const seeded = fresh.users.find((x) => x.id === u.id);
+        return {
+          ...u,
+          plan: seeded?.plan || 'Monthly',
+          planExpiry: seeded?.planExpiry
+            || new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+        };
+      });
       return parsed;
     }
   } catch { /* fall through to seed */ }
@@ -35,6 +50,7 @@ function loadDb() {
 export function StoreProvider({ children }) {
   const [db, setDb] = useState(loadDb);
   const [currentUserId, setCurrentUserId] = useState(() => localStorage.getItem(SESSION_KEY));
+  const [loginAlert, setLoginAlert] = useState(null); // user shown in the login-alert window
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
 
@@ -72,14 +88,39 @@ export function StoreProvider({ children }) {
     draft.notifications = draft.notifications.slice(0, 60);
   }, []);
 
-  const login = useCallback((email, password) => {
+  const login = useCallback((email, password, options = {}) => {
     const user = db.users.find(
       (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.password === password,
     );
     if (!user) return { error: 'Invalid email or password. Try a demo account below.' };
     setCurrentUserId(user.id);
+    // Login-alert window (WhatsApp / Gmail ready-made buttons). The sidebar
+    // demo role-switch passes { silent: true } so it does not pop every time.
+    if (!options.silent) setLoginAlert(user);
     return { user };
   }, [db.users]);
+
+  const dismissLoginAlert = useCallback(() => setLoginAlert(null), []);
+
+  // Forgot password (demo): generate a 6-digit code for an existing account.
+  // There is no mail server in this build, so the Auth page shows the code
+  // on screen (honestly labelled) and offers WhatsApp / Gmail send buttons.
+  const requestPasswordReset = useCallback((email) => {
+    const user = db.users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
+    if (!user) return { error: 'No account found with this email. Check the spelling or create an account.' };
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    return { user, code };
+  }, [db.users]);
+
+  const resetPassword = useCallback((email, newPassword) => {
+    let found = false;
+    update((draft) => {
+      const target = draft.users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
+      if (target) { target.password = newPassword; found = true; }
+      return draft;
+    });
+    return found ? { ok: true } : { error: 'Account not found. Please request a new code.' };
+  }, [update]);
 
   const register = useCallback(({ name, email, password, phone, sport }) => {
     if (db.users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase())) {
@@ -89,6 +130,7 @@ export function StoreProvider({ children }) {
       id: uid('u'), name: name.trim(), email: email.trim().toLowerCase(), password,
       role: 'member', phone: phone.trim(), sport, sports: [sport], status: 'Active',
       joined: new Date().toISOString().slice(0, 10), color: '#1d7a4f',
+      plan: null, planExpiry: null,
     };
     update((draft) => {
       draft.users.push(user);
@@ -97,6 +139,7 @@ export function StoreProvider({ children }) {
       return draft;
     });
     setCurrentUserId(user.id);
+    setLoginAlert(user);
     return { user };
   }, [db.users, update, logActivity, notify]);
 
@@ -111,6 +154,7 @@ export function StoreProvider({ children }) {
   const value = {
     db, update, toast, toasts, currentUser, login, register, logout,
     logActivity, notify, resetDemo,
+    loginAlert, dismissLoginAlert, requestPasswordReset, resetPassword,
     isAdmin: currentUser?.role === 'admin',
   };
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

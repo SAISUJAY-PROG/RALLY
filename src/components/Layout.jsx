@@ -8,6 +8,10 @@ const NAV = [
   { key: 'events', label: 'Events', icon: Icon.trophy },
   { key: 'members', label: 'Members', icon: Icon.users },
   { key: 'announcements', label: 'Club Talk', icon: Icon.chat },
+  { key: 'reviews', label: 'Reviews', icon: Icon.star },
+  { key: 'coaches', label: 'Coaches', icon: Icon.whistle },
+  { key: 'plans', label: 'Plans', icon: Icon.card },
+  { key: 'contact', label: 'Contact', icon: Icon.mail },
   { key: 'profile', label: 'Profile', icon: Icon.user },
 ];
 
@@ -77,7 +81,7 @@ export default function Layout({ route, go, children }) {
     const target = isAdmin
       ? { email: 'member@rally.club', password: 'member123' }
       : { email: 'admin@rally.club', password: 'admin123' };
-    const res = login(target.email, target.password);
+    const res = login(target.email, target.password, { silent: true });
     if (res.user) {
       toast(`Demo switched to ${res.user.name} (${res.user.role === 'admin' ? 'Club Administrator' : 'Club Member'}).`);
       go('dashboard');

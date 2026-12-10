@@ -3,7 +3,12 @@ import { todayIso } from '../lib/seed.js';
 import { uid, useStore } from '../lib/store.jsx';
 import { AnnouncementForm, EventForm, MemberForm, SessionForm } from '../components/forms.jsx';
 import { EventCard, SessionCard } from '../components/cards.jsx';
-import { Avatar, Empty, Icon, SportBadge, StatCard, fmtDate, fmtShort } from '../components/ui.jsx';
+import {
+  EnquiriesPanel, PaymentsTable, ReviewCard, avgRating,
+} from '../components/sections.jsx';
+import {
+  Avatar, Empty, Field, Icon, SportBadge, Stars, StatCard, fmtDate, fmtMoney, fmtShort,
+} from '../components/ui.jsx';
 
 export default function Dashboard({ go }) {
   const { db, currentUser, isAdmin } = useStore();
@@ -77,6 +82,54 @@ function useQuickActions() {
   return { open: setModal, modals };
 }
 
+function AdminSettings() {
+  const { db, update, toast } = useStore();
+  const [form, setForm] = useState({ ...db.settings });
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const save = (e) => {
+    e.preventDefault();
+    if (!/^[0-9]{10,15}$/.test(form.whatsapp.replace(/[^0-9]/g, ''))) {
+      toast('Enter a valid WhatsApp number with country code (digits only).', 'error');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+      toast('Enter a valid club email address.', 'error');
+      return;
+    }
+    update((draft) => {
+      draft.settings = { ...form, whatsapp: form.whatsapp.replace(/[^0-9]/g, '') };
+      return draft;
+    });
+    toast('Club settings saved. WhatsApp and Gmail buttons now use these details.');
+  };
+  return (
+    <section className="panel">
+      <div className="panel-head"><h2>Club settings</h2></div>
+      <p className="muted">These details power every WhatsApp / Gmail button and the contact page.</p>
+      <form onSubmit={save} className="form-grid" noValidate>
+        <Field label="Club WhatsApp number (with country code)">
+          <input value={form.whatsapp} onChange={set('whatsapp')} placeholder="919845010001" />
+        </Field>
+        <Field label="Club email">
+          <input type="email" value={form.email} onChange={set('email')} placeholder="hello@rally.club" />
+        </Field>
+        <Field label="Display phone">
+          <input value={form.phone} onChange={set('phone')} placeholder="+91 98450 10001" />
+        </Field>
+        <Field label="Opening hours">
+          <input value={form.hours} onChange={set('hours')} />
+        </Field>
+        <Field label="Club address" wide>
+          <input value={form.address} onChange={set('address')} />
+        </Field>
+        <div className="form-actions field-wide">
+          <button className="btn btn-primary">Save club settings</button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
 function AdminDashboard({ db, go }) {
   const { open, modals } = useQuickActions();
   const today = todayIso();
@@ -86,6 +139,12 @@ function AdminDashboard({ db, go }) {
   const present = db.attendance.filter((a) => a.present).length;
   const attendancePct = db.attendance.length ? Math.round((present / db.attendance.length) * 100) : 0;
   const registrations = db.events.reduce((sum, e) => sum + e.registered.length, 0);
+  const paidPayments = db.payments.filter((x) => x.status === 'Paid');
+  const pendingPayments = db.payments.filter((x) => x.status === 'Pending');
+  const revenue = paidPayments.reduce((sum, x) => sum + x.amount, 0);
+  const newEnquiries = db.enquiries.filter((x) => x.status === 'New').length;
+  const average = avgRating(db.reviews);
+  const topReviews = [...db.reviews].sort((a, b) => b.rating - a.rating).slice(0, 2);
 
   return (
     <>
@@ -108,6 +167,13 @@ function AdminDashboard({ db, go }) {
         <StatCard label="Upcoming sessions" value={upcomingSessions.length} sub={upcomingSessions[0] ? `Next: ${fmtShort(upcomingSessions[0].date)}` : 'None scheduled'} accent="#b45309" onClick={() => go('schedule')} />
         <StatCard label="Upcoming events" value={upcomingEvents.length} sub={`${registrations} total registrations`} accent="#7c3aed" onClick={() => go('events')} />
         <StatCard label="Attendance" value={`${attendancePct}%`} sub={`${present}/${db.attendance.length} check-ins present`} accent="#0369a1" onClick={() => go('schedule')} />
+      </div>
+
+      <div className="stats-grid">
+        <StatCard label="Revenue collected" value={fmtMoney(revenue)} sub={`${paidPayments.length} paid memberships`} accent="#1d7a4f" onClick={() => go('plans')} />
+        <StatCard label="Pending payments" value={pendingPayments.length} sub={`${fmtMoney(pendingPayments.reduce((sum, x) => sum + x.amount, 0))} to collect`} accent="#e05f2a" onClick={() => go('plans')} />
+        <StatCard label="New enquiries" value={newEnquiries} sub={`${db.enquiries.length} total from contact form`} accent="#b45309" onClick={() => go('contact')} />
+        <StatCard label="Member rating" value={`${average ? average.toFixed(1) : '—'}★`} sub={`${db.reviews.length} reviews · ${db.coaches.length} coaches`} accent="#7c3aed" onClick={() => go('reviews')} />
       </div>
 
       <div className="two-col">
@@ -164,6 +230,29 @@ function AdminDashboard({ db, go }) {
           ))}
         </section>
       </div>
+      <div className="two-col">
+        <section className="panel">
+          <div className="panel-head"><h2>Recent payments</h2>
+            <button className="text-btn" onClick={() => go('plans')}>Plans &amp; payments →</button></div>
+          <PaymentsTable payments={db.payments} admin limit={5} />
+        </section>
+        <section className="panel">
+          <div className="panel-head"><h2>Club enquiries</h2>
+            <button className="text-btn" onClick={() => go('contact')}>Contact page →</button></div>
+          <EnquiriesPanel limit={3} />
+        </section>
+      </div>
+
+      <section className="panel">
+        <div className="panel-head"><h2>Top member reviews</h2>
+          <span className="rating-inline"><Stars rating={average} /> {average ? average.toFixed(1) : '—'} average</span>
+          <button className="text-btn" onClick={() => go('reviews')}>All reviews →</button></div>
+        <div className="cards-grid">
+          {topReviews.map((r) => <ReviewCard key={r.id} review={r} />)}
+        </div>
+      </section>
+
+      <AdminSettings />
       {modals}
     </>
   );
@@ -181,6 +270,10 @@ function MemberDashboard({ db, me, go }) {
   const myAttendance = db.attendance.filter((a) => a.memberId === me.id);
   const present = myAttendance.filter((a) => a.present).length;
   const pct = myAttendance.length ? Math.round((present / myAttendance.length) * 100) : 100;
+  const myPayments = db.payments.filter((x) => x.memberId === me.id);
+  const daysLeft = me.planExpiry
+    ? Math.ceil((new Date(me.planExpiry) - new Date(today)) / 86400000) : null;
+  const myCoaches = db.coaches.filter((c) => me.sports.includes(c.sport));
 
   return (
     <>
@@ -194,6 +287,8 @@ function MemberDashboard({ db, me, go }) {
           <button className="btn btn-primary" onClick={() => go('schedule')}>My schedule</button>
           <button className="btn btn-ghost" onClick={() => go('events')}>Browse events</button>
           <button className="btn btn-ghost" onClick={() => go('announcements')}>Club Talk</button>
+          <button className="btn btn-ghost" onClick={() => go('plans')}>My plan</button>
+          <button className="btn btn-ghost" onClick={() => go('reviews')}>Reviews</button>
         </div>
       </div>
 
@@ -203,6 +298,50 @@ function MemberDashboard({ db, me, go }) {
         <StatCard label="My attendance" value={`${pct}%`} sub={`${present}/${myAttendance.length} sessions present`} accent="#0369a1" onClick={() => go('profile')} />
         <StatCard label="Registered sports" value={me.sports.length} sub={me.sports.join(' · ')} accent="#b45309" onClick={() => go('profile')} />
       </div>
+
+      <div className="two-col">
+        <section className="panel membership-status">
+          <div>
+            <span className="eyebrow">My membership</span>
+            <h2>{me.plan ? `${me.plan} plan` : 'No plan yet'}</h2>
+            <p className="muted">
+              {me.planExpiry
+                ? daysLeft >= 0
+                  ? `Valid till ${fmtDate(me.planExpiry)} · ${daysLeft} days left`
+                  : `Expired on ${fmtDate(me.planExpiry)} — renew to keep training.`
+                : 'Choose a plan to activate your membership.'}
+            </p>
+            <div className="card-actions">
+              <button className="btn btn-primary" onClick={() => go('plans')}>
+                {me.plan ? 'Renew / change plan' : 'Choose a plan'}
+              </button>
+              <button className="btn btn-ghost" onClick={() => go('profile')}>Payment history</button>
+            </div>
+          </div>
+        </section>
+        <section className="panel">
+          <div className="panel-head"><h2>Recent payments</h2>
+            <button className="text-btn" onClick={() => go('plans')}>All payments →</button></div>
+          {myPayments.length
+            ? <PaymentsTable payments={myPayments} limit={3} />
+            : <Empty title="No payments yet" text="Your membership payments will appear here." />}
+        </section>
+      </div>
+
+      {myCoaches.length > 0 && (
+        <section className="panel">
+          <div className="panel-head"><h2>Your coaches</h2>
+            <button className="text-btn" onClick={() => go('coaches')}>All coaches →</button></div>
+          {myCoaches.map((c) => (
+            <div key={c.id} className="mini-row">
+              <div className="row-user"><Avatar user={{ name: c.name, color: c.color }} size={38} />
+                <div><strong>{c.name}</strong><small>{c.sport} · {c.experience} yrs · {c.speciality}</small></div>
+              </div>
+              <SportBadge sport={c.sport} />
+            </div>
+          ))}
+        </section>
+      )}
 
       <section className="panel">
         <div className="panel-head"><h2>Your upcoming training</h2>

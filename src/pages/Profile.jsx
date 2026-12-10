@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { SPORTS } from '../lib/seed.js';
 import { useStore } from '../lib/store.jsx';
-import { Avatar, Empty, Field, SportBadge, StatusBadge, fmtDate, fmtShort } from '../components/ui.jsx';
+import { PaymentsTable } from '../components/sections.jsx';
+import {
+  Avatar, Empty, Field, SportBadge, StatusBadge, fmtDate, fmtMoney, fmtShort,
+} from '../components/ui.jsx';
 
 export default function Profile({ go }) {
   const { db, update, toast, currentUser, logout, resetDemo, logActivity } = useStore();
@@ -20,6 +23,9 @@ export default function Profile({ go }) {
     .filter((e) => e.registered.includes(me.id))
     .sort((a, b) => b.date.localeCompare(a.date));
   const mySessions = db.sessions.filter((s) => s.registered.includes(me.id));
+  const myPayments = db.payments.filter((x) => x.memberId === me.id);
+  const totalPaid = myPayments.filter((x) => x.status === 'Paid')
+    .reduce((sum, x) => sum + x.amount, 0);
 
   const toggleSport = (name) =>
     setSports((list) => (list.includes(name) ? list.filter((s) => s !== name) : [...list, name]));
@@ -66,7 +72,8 @@ export default function Profile({ go }) {
             <StatusBadge status={me.status} />
             {me.sports.map((s) => <SportBadge key={s} sport={s} />)}
           </div>
-          <p className="muted small">Member since {fmtDate(me.joined)}</p>
+          <p className="muted small">Member since {fmtDate(me.joined)}
+            {me.plan && <> · {me.plan} plan{me.planExpiry ? ` till ${fmtDate(me.planExpiry)}` : ''}</>}</p>
         </div>
         <div className="profile-stats">
           <div><strong>{pct}%</strong><small>Attendance</small></div>
@@ -152,6 +159,34 @@ export default function Profile({ go }) {
                   action={<button className="btn btn-primary" onClick={() => go('events')}>Browse events</button>} />}
           </section>
         </div>
+      </div>
+
+      <div className="two-col">
+        <section className="panel membership-status">
+          <div>
+            <span className="eyebrow">Membership</span>
+            <h2>{me.plan ? `${me.plan} plan` : 'No plan yet'}</h2>
+            <p className="muted">
+              {me.planExpiry
+                ? `Valid till ${fmtDate(me.planExpiry)} · status ${me.status} · ${fmtMoney(totalPaid)} paid in total`
+                : 'Choose a membership plan to activate training and event registration.'}
+            </p>
+            <div className="card-actions">
+              <button className="btn btn-primary" onClick={() => go('plans')}>
+                {me.plan ? 'Renew / change plan' : 'Choose a plan'}
+              </button>
+              <button className="btn btn-ghost" onClick={() => go('reviews')}>Review the club</button>
+              <button className="btn btn-ghost" onClick={() => go('contact')}>Contact club office</button>
+            </div>
+          </div>
+        </section>
+        <section className="panel">
+          <div className="panel-head"><h2>Payment history</h2>
+            <button className="text-btn" onClick={() => go('plans')}>Plans →</button></div>
+          {myPayments.length
+            ? <PaymentsTable payments={myPayments} />
+            : <Empty title="No payments yet" text="Membership payments will be recorded here." />}
+        </section>
       </div>
     </>
   );

@@ -66,8 +66,38 @@ You can also create a brand-new member account from **Create Account**, and use
 - **Notifications** — bell icon with unread badge and dropdown; generated for new
   announcements, sessions, events, schedule changes/cancellations, registrations
   and new members. Mark one or all as read.
-- **Profile** — avatar, membership details, registered sports (editable),
-  attendance history and event participation history.
+- **Reviews** — star-rated member reviews, good reviews sorted up and bad
+  reviews down by default, Good (4–5★) / Average (3★) / Bad (1–2★) filters,
+  Best/Worst/Newest sorting, search, average-rating summary with distribution
+  bars, add-review form with a star picker, admin can delete reviews.
+- **Coaches** — a specialist coach per sport with photo-initials, experience,
+  session/member counts from live data, speciality, next session and a
+  WhatsApp contact button. Previewed on the landing page too.
+- **Membership plans & payments** — Monthly ₹1,000 / Quarterly ₹2,700
+  (featured) / Yearly ₹9,600 with benefits. Members choose/renew a plan
+  (demo checkout): a payment record is created and plan + expiry update in
+  Profile and on the dashboard. Admin sees revenue, pending payments and a
+  full payments table with mark paid/pending.
+- **Contact & enquiries** — club address/phone/email/hours, WhatsApp and
+  Gmail ready-made message buttons, and an enquiry form (validated) that
+  saves the enquiry and notifies the admin. Admin sees enquiries on the
+  dashboard and Contact page, can reply on Gmail, mark done or delete.
+- **Forgot password** — enter your email, get a 6-digit reset code (shown on
+  screen in this demo because there is no mail server, honestly labelled,
+  with WhatsApp/Gmail send buttons), wrong codes are rejected, and the new
+  password works for sign-in immediately.
+- **Login alert window** — after sign-in, a window offers ready-made
+  "Get this alert on WhatsApp" / "Get this alert on Gmail" buttons.
+  Automatic sending would need the WhatsApp Business API / a mail service,
+  and the UI says so.
+- **Club settings (admin)** — edit the club WhatsApp number, email, phone,
+  address and hours; every WhatsApp/Gmail button and the contact page use
+  the saved values.
+- **Information-rich landing** — live stats band (members, sports, sessions
+  this week, upcoming events, average rating), coaches preview, plans,
+  top reviews, FAQ accordion, contact section and a full footer.
+- **Profile** — avatar, membership plan + expiry, payment history, registered
+  sports (editable), attendance history and event participation history.
 - **Everywhere** — form validation with inline errors, success/error toasts,
   empty states, confirmation dialogs for deletes, fully responsive layout with a
   mobile bottom navigation bar, and data that persists after refresh.
@@ -78,7 +108,8 @@ This hackathon build has **no server backend and claims none**. Demo accounts
 and all club data are stored in the browser's `localStorage`
 (`src/lib/store.jsx` + seed data in `src/lib/seed.js`), so the project runs
 anywhere, offline, with zero setup. The data shapes mirror a real API
-(users / sessions / events / announcements / attendance / notifications), so
+(users / sessions / events / announcements / attendance / notifications /
+reviews / coaches / plans / payments / enquiries / settings), so
 swapping the store for REST or Supabase calls later would not require changing
 the pages. Use **Profile → Reset demo data** to restore the original sample club.
 
@@ -102,7 +133,8 @@ RALLY/
     │   ├── Layout.jsx      # sidebar, topbar, notification bell, mobile nav
     │   ├── ui.jsx          # logo, avatars, badges, modal, icons, helpers
     │   ├── forms.jsx       # member / session / event / announcement forms
-    │   └── cards.jsx       # session & event cards with register/cancel
+    │   ├── cards.jsx       # session & event cards with register/cancel
+    │   └── sections.jsx    # reviews, coaches, plans, contact, payments, login alert
     └── pages/
         ├── Landing.jsx     # marketing home page
         ├── Auth.jsx        # login / register / demo accounts
@@ -111,7 +143,11 @@ RALLY/
         ├── Events.jsx      # upcoming/past events, registration
         ├── Members.jsx     # searchable member directory
         ├── Announcements.jsx # announcements + club discussion
-        └── Profile.jsx     # profile, attendance & event history
+        ├── Reviews.jsx     # star reviews, filters, add review
+        ├── Coaches.jsx     # coach directory with WhatsApp contact
+        ├── Membership.jsx  # plans, choose/renew, payments, revenue
+        ├── Contact.jsx     # contact info, enquiry form, admin enquiries
+        └── Profile.jsx     # profile, membership, payments, history
 ```
 
 ## Tech stack
@@ -131,6 +167,11 @@ RALLY/
    registration confirmation.
 5. Post in **Club Talk**, reply to a thread, then open **Profile** for
    attendance and event history.
-6. Refresh the page — everything is still there.
+6. Open **Reviews** (good up, bad down — try the Bad filter), **Coaches**
+   (WhatsApp a coach), **Plans** (renew Quarterly and watch Profile update)
+   and **Contact** (send an enquiry, then switch to Admin to see it).
+7. Log out and use **Forgot password** with `member@rally.club` — enter the
+   6-digit code and sign in with the new password.
+8. Refresh the page — everything is still there.
 
 Team C3-3 — Safa · Sahana · Sai · Saksham
