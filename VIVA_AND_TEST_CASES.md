@@ -5,11 +5,15 @@ Problem: "Sports clubs need a centralized platform for members, training
 schedules, events, and communication."
 Demo order: **4 Problem → 2 Demo → 3 Testing → 1 Viva**
 
-> ⚠️ Use THIS sheet if you demo **RALLY** (updated 11 Dec 2026 for the SEE
-> final step: four role logins + AI Insights). RALLY has a live Supabase
+> ⚠️ Use THIS sheet if you demo **RALLY** (updated 11 Dec 2026, latest
+> build: four role logins + AI Insights + actual looping video, GIF,
+> infographics and photos on the website). RALLY has a live Supabase
 > backend and is hosted on Vercel: https://rally-sports-club.vercel.app
 > (member: /#login · coach: /#coach · Admin: /#admin · owner: /#owner ·
-> GitHub: https://github.com/SAISUJAY-PROG/RALLY) — do not say
+> GitHub: https://github.com/SAISUJAY-PROG/RALLY ·
+> Demo video 3:41 and explainer video 3:29 are in the GitHub repo ·
+> LinkedIn: https://www.linkedin.com/posts/saisujay-p_sportstech-hackathon-revauniversity-ugcPost-7537049970923683840-hKWl/)
+> — do not say
 > "localStorage only / no backend" anymore; the screen (☁️ Supabase connected
 > pill) would contradict you. The older Apex guide is still a different site:
 > do not mix the two scripts.
@@ -109,14 +113,24 @@ Coach, Owner, AI & media (final-step additions)
     lands on Coach page.
 33. AI Insights: paused/low-attendance member flagged High risk; popular
     sports chart and sentiment donut match underlying data (4.3★, 80% positive).
-34. Member dashboard smart recommendations show sessions in member's sports
-    with a reason; landing gallery photos/GIF load (no broken images).
-35. Automated suite `node tests/run-tests.mjs` → 28 checks pass (roles,
-    hashed passwords, honest numbers, AI logic, data integrity).
+34. Media & recommendations: member dashboard smart recommendations show
+    sessions in member's sports with a reason; landing page actual looping
+    training video auto-plays muted and loops (poster shows while loading),
+    animated GIF plays, AI Insights infographic band renders, and all six
+    sport photos load — no broken images/video, layout does not shift.
+35. Automated suite `node tests/run-tests.mjs` → 28/28 checks pass (roles,
+    hashed passwords, honest numbers, AI logic, data integrity). Manual
+    latest-build checks folded into the cases above: live Vercel site,
+    looping video/GIF/infographics/photos (case 34), GitHub demo video
+    3:41 + explainer video 3:29 open and play, LinkedIn post link opens.
+
+**Total: 35 test cases (manual + automated); automated run 28/28 passed.**
 
 Testing types to name: functional/black-box testing per user role,
-authentication & authorization testing, form validation testing, and data
-persistence checks after create/update/delete.
+authentication & authorization testing, form validation testing, data
+persistence checks after create/update/delete, media loading checks
+(video/GIF/photos/infographics), and deployment/link checks
+(GitHub → Vercel, LinkedIn, demo/explainer videos).
 
 ## Role 1 — Viva answers
 
