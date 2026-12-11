@@ -198,6 +198,13 @@ export default function Landing({ go }) {
         <h2>Six sports, one rally 🏆</h2>
         <p className="section-lead">Real training energy — football, cricket, badminton,
           basketball, athletics and swimming, every week.</p>
+        <figure className="media-card" style={{ minHeight: 360, marginBottom: 16 }}>
+          <video src="https://videos.pexels.com/video-files/6077710/6077710-hd_1280_720_25fps.mp4"
+            poster="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=80"
+            autoPlay muted loop playsInline preload="metadata"
+            aria-label="Football training at RALLY Sports Club" />
+          <figcaption>Training in motion<small>Real football practice — looping club video</small></figcaption>
+        </figure>
         <figure className="media-card" style={{ minHeight: 320, marginBottom: 16 }}>
           <img src="/rally-motion.gif" alt="Animated slideshow of RALLY sports" loading="lazy" />
           <figcaption>RALLY in motion<small>Animated club slideshow</small></figcaption>
@@ -210,7 +217,7 @@ export default function Landing({ go }) {
             </figure>
           ))}
         </div>
-        <p className="hint" style={{ marginTop: 10 }}>Photos: Unsplash (sample imagery).</p>
+        <p className="hint" style={{ marginTop: 10 }}>Photos: Unsplash · Video: Pexels (sample imagery).</p>
       </section>
 
       <section id="roles" className="section">
