@@ -21,7 +21,7 @@ attendance**. Four role logins, each with its own door and dashboard:
 - **Demo video:** `RALLY_Demo_Video.mp4` in this repo · **Explainer video:** `RALLY_Explainer_Video.mp4`
 - **Contribute:** see `CONTRIBUTING.md` — forks and pull requests welcome!
 - **Source code (GitHub):** https://github.com/SAISUJAY-PROG/RALLY
-- **Viva & test cases:** see `VIVA_AND_TEST_CASES.md` in this folder
+- **Test cases:** https://drive.google.com/file/d/15Pg6mZ-2Z2R2UaCpmPn6cgXhN23gVc-t/view (35 test cases, all PASS) · also `RALLY_Test_Case_Report.pdf` in this folder
   (one sheet per exam role, demo order 4 Problem → 2 Demo → 3 Testing → 1 Viva)
 
 Deployment: Vercel is connected to the GitHub repo — every push to the
