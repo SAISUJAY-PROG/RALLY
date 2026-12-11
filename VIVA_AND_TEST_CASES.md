@@ -5,26 +5,30 @@ Problem: "Sports clubs need a centralized platform for members, training
 schedules, events, and communication."
 Demo order: **4 Problem → 2 Demo → 3 Testing → 1 Viva**
 
-> ⚠️ Use THIS sheet if you demo **RALLY** (updated 10 Dec 2026 after the
-> Supabase + Vercel deployment). RALLY now HAS a live Supabase backend and is
-> hosted on Vercel: https://rally-sports-club.vercel.app
-> (member login: /#login · Admin Dashboard: /#admin ·
+> ⚠️ Use THIS sheet if you demo **RALLY** (updated 11 Dec 2026 for the SEE
+> final step: four role logins + AI Insights). RALLY has a live Supabase
+> backend and is hosted on Vercel: https://rally-sports-club.vercel.app
+> (member: /#login · coach: /#coach · Admin: /#admin · owner: /#owner ·
 > GitHub: https://github.com/SAISUJAY-PROG/RALLY) — do not say
 > "localStorage only / no backend" anymore; the screen (☁️ Supabase connected
 > pill) would contradict you. The older Apex guide is still a different site:
 > do not mix the two scripts.
 
-## The two user types in RALLY (say exactly this)
+## The four user types in RALLY (say exactly this)
+
+Every login page shows all four role doors with one-tap demo buttons, and
+correct credentials at the wrong door are rejected with a link to the right
+page. Registration offers Member or Coach/Trainer.
 
 1. **Club Member** — the main website: dashboard, schedule, events, Club Talk,
    reviews, coaches, plans, contact, profile. Login: member@rally.club / member123
-2. **Admin** — a *separate Admin webpage* with its own login (footer → Admin
+2. **Coach / Trainer** — own page (/#coach): my sessions, mark attendance,
+   my members, post announcements. Login: coach@rally.club / coach123
+3. **Admin** — a *separate Admin webpage* with its own login (footer → Admin
    Login): overview, members, schedule, events, Club Talk, reviews, payments,
-   enquiries, club settings. Login: admin@rally.club / admin123
-
-Coaches are shown as a directory with contact buttons; they are not a login
-role in this build. If asked: "Coach and owner logins are future scope; the
-data model already stores coaches, so adding the role does not change pages."
+   enquiries, club settings, AI Insights. Login: admin@rally.club / admin123
+4. **Owner** — own page (/#owner): revenue, pending payments, member growth,
+   plan mix and AI Insights. Login: owner@rally.club / owner123
 
 ## Role 4 — Problem & solution (~1 minute)
 
@@ -40,10 +44,11 @@ data model already stores coaches, so adding the role does not change pages."
 
 ## Role 2 — Demo (~3 minutes; Sai suggested, confirm with the team)
 
-Follow the 8-step demo script in RALLY/README.md. Key moments: member login →
+Follow the demo script in RALLY/README.md. Key moments: member login →
 register session + event → bell notification → Reviews Bad filter → logout →
-Admin Dashboard direct link (/#admin) → publish announcement / mark payment paid → back as
-member and show the change. Then the cloud moment: point at the
+Coach login (/#coach) → mark attendance → Owner login (/#owner) → revenue +
+AI Insights → Admin Dashboard direct link (/#admin) → publish announcement /
+mark payment paid → back as member and show the change. Then the cloud moment: point at the
 "☁️ Supabase connected" pill, add a review on your phone, refresh the laptop —
 it appears, because both load the same data from Supabase. Finish with the
 "wrong door" test: admin credentials on the member login are rejected and
@@ -116,8 +121,9 @@ persistence checks after create/update/delete.
 ## Role 1 — Viva answers
 
 - **Authentication vs authorization:** who you are vs what you may access.
-  RALLY separates them physically: member site and Admin webpage, sessions
-  never mix.
+  RALLY separates them by role door: Member, Coach, Admin and Owner each
+  have their own login page and dashboard, sessions never mix, and correct
+  credentials at the wrong door are rejected.
 - **Why React + Vite?** Component-based pages (src/pages, src/components),
   fast dev server for VS Code demo, production build with `npm run build`.
 - **Where is the database?** Supabase — a ready-made cloud backend with a

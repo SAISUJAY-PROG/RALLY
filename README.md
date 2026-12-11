@@ -6,8 +6,10 @@ A centralized sports club management platform for the hackathon problem statemen
 
 RALLY gives a sports club one friendly home for its **members, training
 schedules, events/tournaments, announcements, discussion, notifications and
-attendance**. The main website is for **club members**; the club **admin**
-runs everything from a **separate Admin webpage** with its own login.
+attendance**. Four role logins, each with its own door and dashboard:
+**Member** (main website), **Coach/Trainer** (own sessions and attendance),
+**Admin** (separate Admin webpage running the whole club) and **Owner**
+(revenue, growth and AI Insights).
 
 ## Live links (use these for the demo)
 
