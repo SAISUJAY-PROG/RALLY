@@ -72,6 +72,12 @@ Owner** each get their own login door, dashboard and permissions.
 | 📄 Test case report (PDF) | [RALLY_Test_Case_Report.pdf](RALLY_Test_Case_Report.pdf) |
 | 📋 Test case list | [RALLY_Test_Cases.md](RALLY_Test_Cases.md) |
 | 📊 Competitor comparison | [docs/RALLY_Competitor_Tick_Cross_Comparison.xlsx](docs/RALLY_Competitor_Tick_Cross_Comparison.xlsx) |
+| 🗄️ Supabase schema | [supabase/schema.sql](supabase/schema.sql) |
+| 🛠️ Supabase setup guide | [supabase/README.md](supabase/README.md) |
+| 🌱 Seed notes | [supabase/seed.sql](supabase/seed.sql) |
+| 🏗️ Architecture | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| 🔌 API reference | [docs/API.md](docs/API.md) |
+| ✅ Testing guide | [docs/TESTING.md](docs/TESTING.md) |
 | 🤝 Contributing guide | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | 📜 Code of Conduct | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 | 📄 License | [MIT License](LICENSE) |
@@ -324,7 +330,7 @@ Browser (React + Vite SPA on Vercel)
         ▼
 Supabase inbuilt REST API  ──►  PostgreSQL (public.rally_state)
         │
-        └── offline / unreachable ──► localStorage fallback (rally-db-v3)
+        └── offline / unreachable ──► localStorage fallback (rally-db-v6)
 ```
 
 - **Frontend:** [React 18](https://react.dev) single-page app built with
@@ -336,9 +342,14 @@ Supabase inbuilt REST API  ──►  PostgreSQL (public.rally_state)
   Supabase's **inbuilt REST API** using
   [`@supabase/supabase-js`](https://supabase.com/docs/reference/javascript)
   ([`src/lib/supabase.js`](src/lib/supabase.js)) — saving and retrieving
-  club data with a visible "Supabase connected" status pill.
+  club data with a visible "Supabase connected" status pill. Schema:
+  [`supabase/schema.sql`](supabase/schema.sql) · seed notes:
+  [`supabase/seed.sql`](supabase/seed.sql) · setup guide:
+  [`supabase/README.md`](supabase/README.md) · endpoints:
+  [`docs/API.md`](docs/API.md) · full design:
+  [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - **Offline fallback:** if Supabase is unreachable, the app keeps working
-  from `localStorage` (`rally-db-v3`) and syncs again when back online
+  from `localStorage` (`rally-db-v6`) and syncs again when back online
   ([`src/lib/store.jsx`](src/lib/store.jsx)).
 - **Passwords:** stored as [SHA-256](https://en.wikipedia.org/wiki/SHA-2)
   hashes ([`src/lib/password.js`](src/lib/password.js)), never plain text.
@@ -389,6 +400,11 @@ gives the API.**
    - `VITE_SUPABASE_URL` — your [Supabase](https://supabase.com) project URL
    - `VITE_SUPABASE_ANON_KEY` — your Supabase publishable/anon key
 
+   To use your own Supabase project, first run
+   [`supabase/schema.sql`](supabase/schema.sql) in the Dashboard SQL
+   Editor — full steps in [`supabase/README.md`](supabase/README.md)
+   (seed notes: [`supabase/seed.sql`](supabase/seed.sql)).
+   >
    > The app ships with built-in Supabase defaults, so it runs without any
    > `.env` setup, and falls back to local data when offline. The
    > publishable/anon key is safe in frontend code — Row Level Security
@@ -475,43 +491,125 @@ the [demo video](#demo-video).
 
 ## Project Structure
 
-```
-RALLY/
-├── .github/                  # Issue & PR templates
-│   ├── ISSUE_TEMPLATE/       #   bug_report.md, feature_request.md
-│   └── PULL_REQUEST_TEMPLATE.md
-├── docs/
-│   ├── screenshots/          # Website screenshots used in this README
-│   └── RALLY_Competitor_Tick_Cross_Comparison.xlsx
-├── public/                   # Static assets (favicon, animated GIF)
-├── src/
-│   ├── components/           # Shared UI (Layout, RoleLogin, Insights, cards, forms)
-│   ├── lib/                  # seed data, store, Supabase client, AI insights, password hashing
-│   ├── pages/                # Landing, Auth, Dashboard, Coach, Admin, Owner, Events, …
-│   ├── App.jsx               # App shell & role routing
-│   ├── main.jsx              # Entry point
-│   └── styles.css            # Theme & responsive styles
-├── tests/
-│   └── run-tests.mjs         # Automated checks (28/28)
-├── .env.example              # Supabase env template
-├── CODE_OF_CONDUCT.md
-├── CONTRIBUTING.md
-├── LICENSE                   # MIT
-├── RALLY_Test_Case_Report.pdf
-├── RALLY_Test_Cases.md
-├── index.html
-├── package.json
-├── vite.config.js
-└── README.md
-```
+Every file in the repository, linked — click any file to open it on GitHub.
 
-Browse it on GitHub:
-[github.com/SAISUJAY-PROG/RALLY](https://github.com/SAISUJAY-PROG/RALLY) ·
-[`src/`](src) · [`docs/screenshots/`](docs/screenshots) ·
-[`tests/`](tests) · [`.github/`](.github)
+### Root files
+
+| File | What it is |
+| --- | --- |
+| [`.env.example`](.env.example) | Supabase env template (URL + publishable/anon key) |
+| [`.gitignore`](.gitignore) | Ignored files (node_modules, dist, .env) |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Community code of conduct |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to contribute (fork, branch, PR) |
+| [`LICENSE`](LICENSE) | MIT License |
+| [`RALLY_Test_Case_Report.pdf`](RALLY_Test_Case_Report.pdf) | Test case report — 35 cases, all PASS (PDF) |
+| [`RALLY_Test_Cases.md`](RALLY_Test_Cases.md) | Clean test-case list — 35 cases, all PASS |
+| [`README.md`](README.md) | This file |
+| [`index.html`](index.html) | Vite entry HTML |
+| [`package-lock.json`](package-lock.json) | Locked dependency versions |
+| [`package.json`](package.json) | Dependencies and scripts (dev/build/preview) |
+| [`vite.config.js`](vite.config.js) | Vite build configuration |
+
+### `supabase/` — database
+
+| File | What it is |
+| --- | --- |
+| [`supabase/README.md`](supabase/README.md) | Supabase setup guide (dashboard SQL editor, env vars) |
+| [`supabase/schema.sql`](supabase/schema.sql) | Database schema — rally_state table + RLS demo policies |
+| [`supabase/seed.sql`](supabase/seed.sql) | Seed notes — demo data, reset and inspect queries |
+
+### `docs/` — documentation & screenshots
+
+| File | What it is |
+| --- | --- |
+| [`docs/API.md`](docs/API.md) | Supabase REST API endpoints used |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture, layers and data flow |
+| [`docs/RALLY_Competitor_Tick_Cross_Comparison.xlsx`](docs/RALLY_Competitor_Tick_Cross_Comparison.xlsx) | Competitor tick/cross comparison (10 platforms × 10 features) |
+| [`docs/TESTING.md`](docs/TESTING.md) | Testing guide — report, Drive link, automated suite |
+| [`docs/screenshots/admin.jpg`](docs/screenshots/admin.jpg) | Screenshot — Admin console |
+| [`docs/screenshots/ai-insights.jpg`](docs/screenshots/ai-insights.jpg) | Screenshot — AI Insights |
+| [`docs/screenshots/coach.jpg`](docs/screenshots/coach.jpg) | Screenshot — Coach page |
+| [`docs/screenshots/events.jpg`](docs/screenshots/events.jpg) | Screenshot — Events |
+| [`docs/screenshots/home.jpg`](docs/screenshots/home.jpg) | Screenshot — Home page |
+| [`docs/screenshots/member-dashboard.jpg`](docs/screenshots/member-dashboard.jpg) | Screenshot — Member dashboard |
+| [`docs/screenshots/owner.jpg`](docs/screenshots/owner.jpg) | Screenshot — Owner analytics |
+| [`docs/screenshots/reviews.jpg`](docs/screenshots/reviews.jpg) | Screenshot — Member reviews |
+| [`docs/screenshots/signin.jpg`](docs/screenshots/signin.jpg) | Screenshot — Sign in, four role doors |
+
+### `src/` — app shell & styles
+
+| File | What it is |
+| --- | --- |
+| [`src/App.jsx`](src/App.jsx) | App shell, hash routing, role guards |
+| [`src/main.jsx`](src/main.jsx) | React entry point |
+| [`src/styles.css`](src/styles.css) | Theme, animations, responsive styles |
+
+### `src/pages/` — pages
+
+| File | What it is |
+| --- | --- |
+| [`src/pages/Admin.jsx`](src/pages/Admin.jsx) | Admin console page |
+| [`src/pages/Announcements.jsx`](src/pages/Announcements.jsx) | Club Talk announcements page |
+| [`src/pages/Auth.jsx`](src/pages/Auth.jsx) | Member sign in / register page |
+| [`src/pages/Coach.jsx`](src/pages/Coach.jsx) | Coach dashboard page |
+| [`src/pages/Coaches.jsx`](src/pages/Coaches.jsx) | Coaches directory page |
+| [`src/pages/Contact.jsx`](src/pages/Contact.jsx) | Contact page |
+| [`src/pages/Dashboard.jsx`](src/pages/Dashboard.jsx) | Member dashboard page |
+| [`src/pages/Events.jsx`](src/pages/Events.jsx) | Events page |
+| [`src/pages/Landing.jsx`](src/pages/Landing.jsx) | Home / landing page |
+| [`src/pages/Members.jsx`](src/pages/Members.jsx) | Members page |
+| [`src/pages/Membership.jsx`](src/pages/Membership.jsx) | Membership plans page |
+| [`src/pages/Owner.jsx`](src/pages/Owner.jsx) | Owner analytics page |
+| [`src/pages/Profile.jsx`](src/pages/Profile.jsx) | Member profile page |
+| [`src/pages/Reviews.jsx`](src/pages/Reviews.jsx) | Reviews page |
+| [`src/pages/Schedule.jsx`](src/pages/Schedule.jsx) | Training schedule page |
+
+### `src/components/` — shared UI
+
+| File | What it is |
+| --- | --- |
+| [`src/components/Insights.jsx`](src/components/Insights.jsx) | AI Insights panels (Admin + Owner) |
+| [`src/components/Layout.jsx`](src/components/Layout.jsx) | Navbar, footer, page layout |
+| [`src/components/RoleLogin.jsx`](src/components/RoleLogin.jsx) | Shared role-login door component |
+| [`src/components/cards.jsx`](src/components/cards.jsx) | Card components (coach/event/review…) |
+| [`src/components/forms.jsx`](src/components/forms.jsx) | Form components |
+| [`src/components/sections.jsx`](src/components/sections.jsx) | Landing-page sections |
+| [`src/components/ui.jsx`](src/components/ui.jsx) | Shared UI primitives |
+
+### `src/lib/` — store, seed, Supabase, insights
+
+| File | What it is |
+| --- | --- |
+| [`src/lib/insights.js`](src/lib/insights.js) | AI Insights logic (rule-based analytics) |
+| [`src/lib/password.js`](src/lib/password.js) | SHA-256 password hashing |
+| [`src/lib/seed.js`](src/lib/seed.js) | Seed demo data + DB_VERSION |
+| [`src/lib/store.jsx`](src/lib/store.jsx) | State store + Supabase sync + localStorage fallback |
+| [`src/lib/supabase.js`](src/lib/supabase.js) | Supabase client (URL + publishable key) |
+
+### `public/` — static assets
+
+| File | What it is |
+| --- | --- |
+| [`public/favicon.svg`](public/favicon.svg) | Site favicon |
+| [`public/rally-motion.gif`](public/rally-motion.gif) | Animated GIF shown on the website |
+
+### `tests/` — automated checks
+
+| File | What it is |
+| --- | --- |
+| [`tests/run-tests.mjs`](tests/run-tests.mjs) | Automated checks (28/28) |
+
+### `.github/` — issue & PR templates
+
+| File | What it is |
+| --- | --- |
+| [`.github/ISSUE_TEMPLATE/bug_report.md`](.github/ISSUE_TEMPLATE/bug_report.md) | Bug report template |
+| [`.github/ISSUE_TEMPLATE/feature_request.md`](.github/ISSUE_TEMPLATE/feature_request.md) | Feature request template |
+| [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) | Pull request template |
+
+Browse folders on GitHub: [`src/`](src) · [`src/pages/`](src/pages) · [`src/components/`](src/components) · [`src/lib/`](src/lib) · [`supabase/`](supabase) · [`docs/`](docs) · [`docs/screenshots/`](docs/screenshots) · [`public/`](public) · [`tests/`](tests) · [`.github/`](.github)
 
 ---
-
 ## Team
 
 **Team C3-3** — B.Tech Computer Science and Information Technology (CSIT),

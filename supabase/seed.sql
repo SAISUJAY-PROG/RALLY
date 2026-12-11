@@ -1,0 +1,41 @@
+-- ===========================================================================
+-- RALLY — seed notes (no SQL seed needed)
+-- ===========================================================================
+-- RALLY does not seed demo data with SQL. The seed lives in the app:
+--   src/lib/seed.js  →  seedDb() builds the full demo club state,
+--   DB_VERSION (__v) versions it.
+--
+-- How seeding works:
+--   1. First visit: the app renders instantly from seedDb()/localStorage,
+--      then fetches public.rally_state row id = 1 via the REST API.
+--   2. No row yet, or the row's __v does not match DB_VERSION:
+--      the app upserts its local seed state as the cloud state.
+--   3. Row exists and __v matches: the app adopts the cloud state, so
+--      every visitor/device sees the same club data.
+--
+-- What the seed contains (src/lib/seed.js):
+--   * 4 demo logins (passwords stored as SHA-256 hashes only):
+--       member@rally.club / member123   (Member — Sai Sujay)
+--       coach@rally.club  / coach123    (Coach — Ravi Shankar)
+--       admin@rally.club  / admin123    (Admin)
+--       owner@rally.club  / owner123    (Owner)
+--   * Members, coaches (22 years combined experience), training sessions
+--     with attendance (Sai 17/20 = 85%, club 74/92 = 80%), events,
+--     Club Talk announcements, reviews (average 4.3 stars), membership
+--     plans, payments and enquiries.
+--   * Club settings: WhatsApp +91 9113555879, psaisujay0420@gmail.com,
+--     Greenfield Road, Bengaluru; Mon–Sat 5:30–9:30, Sun 7–12.
+--
+-- Reset the demo to seed data:
+--   Option A (app): sign in as Admin and use the reset option — the app
+--     re-seeds locally and upserts the fresh state to Supabase.
+--   Option B (SQL): delete the row below; the next visit re-seeds it.
+--     delete from public.rally_state where id = 1;
+--   (Run Option B in the Dashboard SQL Editor — the API has no DELETE
+--    policy, by design. See supabase/schema.sql.)
+--
+-- Inspect the current cloud state:
+--   select id, updated_at, data ->> '__v' as version,
+--          jsonb_array_length(data -> 'users') as users
+--   from public.rally_state where id = 1;
+-- ===========================================================================
