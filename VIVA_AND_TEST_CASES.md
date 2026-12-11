@@ -11,8 +11,10 @@ Demo order: **4 Problem → 2 Demo → 3 Testing → 1 Viva**
 > backend and is hosted on Vercel: https://rally-sports-club.vercel.app
 > (member: /#login · coach: /#coach · Admin: /#admin · owner: /#owner ·
 > GitHub: https://github.com/SAISUJAY-PROG/RALLY ·
-> Demo video 3:41 and explainer video 3:29 are in the GitHub repo ·
-> LinkedIn: https://www.linkedin.com/posts/saisujay-p_sportstech-hackathon-revauniversity-ugcPost-7537049970923683840-hKWl/)
+> Demo video 3:43 and explainer video 3:52 (both real website screens)
+> are in the GitHub repo · LinkedIn: photos-only post, 9 website photos,
+> 30 tags, no video in the post:
+> https://www.linkedin.com/feed/update/urn:li:activity:7537080589993144320/)
 > — do not say
 > "localStorage only / no backend" anymore; the screen (☁️ Supabase connected
 > pill) would contradict you. The older Apex guide is still a different site:
@@ -122,7 +124,7 @@ Coach, Owner, AI & media (final-step additions)
     hashed passwords, honest numbers, AI logic, data integrity). Manual
     latest-build checks folded into the cases above: live Vercel site,
     looping video/GIF/infographics/photos (case 34), GitHub demo video
-    3:41 + explainer video 3:29 open and play, LinkedIn post link opens.
+    3:43 + explainer video 3:52 open and play, LinkedIn post link opens.
 
 **Total: 35 test cases (manual + automated); automated run 28/28 passed.**
 
