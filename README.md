@@ -1,288 +1,240 @@
-# RALLY — Your Club, Your People, Your Game
+<div align="center">
 
-A centralized sports club management platform for the hackathon problem statement:
+# 🏆 RALLY — Sports Club Management System
 
-> "Sports clubs need a centralized platform for members, training schedules, events, and communication."
+**Your Club. Your People. Your Game.**
 
-RALLY gives a sports club one friendly home for its **members, training
-schedules, events/tournaments, announcements, discussion, notifications and
-attendance**. Four role logins, each with its own door and dashboard:
-**Member** (main website), **Coach/Trainer** (own sessions and attendance),
-**Admin** (separate Admin webpage running the whole club) and **Owner**
-(revenue, growth and AI Insights).
+A centralized platform for sports clubs to manage members, training
+schedules, events, attendance, payments and communication — built for the
+SEE hackathon at REVA University by Team C3-3.
 
-## Live links (use these for the demo)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com)
+[![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?logo=vercel&logoColor=white)](https://rally-sports-club.vercel.app)
+[![Tests](https://img.shields.io/badge/Test_Cases-35_PASS-brightgreen)](RALLY_Test_Cases.md)
 
-- **Live website (Vercel):** https://rally-sports-club.vercel.app
-- **Member login (direct):** https://rally-sports-club.vercel.app/#login
-- **Coach / Trainer login (direct):** https://rally-sports-club.vercel.app/#coach
-- **Admin Dashboard (direct):** https://rally-sports-club.vercel.app/#admin
-- **Owner login (direct):** https://rally-sports-club.vercel.app/#owner
-- **Demo video:** `RALLY_Demo_Video.mp4` in this repo · **Explainer video:** `RALLY_Explainer_Video.mp4`
-- **Contribute:** see `CONTRIBUTING.md` — forks and pull requests welcome!
-- **Source code (GitHub):** https://github.com/SAISUJAY-PROG/RALLY
-- **Test cases:** https://drive.google.com/file/d/15Pg6mZ-2Z2R2UaCpmPn6cgXhN23gVc-t/view (35 test cases, all PASS) · also `RALLY_Test_Case_Report.pdf` in this folder
-  (one sheet per exam role, demo order 4 Problem → 2 Demo → 3 Testing → 1 Viva)
+[🌐 Live Demo](https://rally-sports-club.vercel.app) ·
+[🎬 Demo Video](RALLY_Demo_Video.mp4) ·
+[🧪 Test Cases](https://drive.google.com/file/d/15Pg6mZ-2Z2R2UaCpmPn6cgXhN23gVc-t/view) ·
+[💼 LinkedIn Post](https://www.linkedin.com/feed/update/urn:li:activity:7537156943891763200/)
 
-Deployment: Vercel is connected to the GitHub repo — every push to the
-`main` branch auto-builds (`npm run build`) and updates the live site.
-No manual upload is needed.
+</div>
 
-## Run it locally (VS Code)
+---
 
-Open this `RALLY` folder in Visual Studio Code, open the integrated terminal
-(`` Ctrl + ` ``), then run:
+## 📌 About
+
+> **Problem statement:** "Sports clubs need a centralized platform for
+> members, training schedules, events, and communication."
+
+Most clubs still juggle paper registers, scattered WhatsApp groups and
+spreadsheets. RALLY brings everything into one friendly website with
+**four role logins** — Member, Coach/Trainer, Admin and Owner — each with
+its own door, dashboard and permissions. Sessions never mix: correct
+credentials at the wrong door are rejected with a link to the right page.
+
+## 🌐 Live Demo
+
+| Page | Link |
+| --- | --- |
+| 🏠 Website | https://rally-sports-club.vercel.app |
+| 👤 Member login | https://rally-sports-club.vercel.app/#login |
+| 🏋️ Coach / Trainer login | https://rally-sports-club.vercel.app/#coach |
+| 🛠️ Admin dashboard | https://rally-sports-club.vercel.app/#admin |
+| 👑 Owner login | https://rally-sports-club.vercel.app/#owner |
+
+Deployment is automatic: every push to `main` auto-builds on Vercel and
+updates the live site.
+
+## 🎬 Demo Video
+
+| Video | Duration | What it shows |
+| --- | --- | --- |
+| ▶️ [RALLY_Demo_Video.mp4](RALLY_Demo_Video.mp4) | 3:43 | Project demo with actual website screens — all features, the four user pages, Supabase database saving/retrieving, and test cases passed |
+| ▶️ [RALLY_Explainer_Video.mp4](RALLY_Explainer_Video.mp4) | 3:52 | Explainer — problem, market research, feature selection, implementation and testing over real website screens |
+
+## 📸 Screenshots
+
+| Home | Sign In |
+| --- | --- |
+| ![Home](docs/screenshots/home.jpg) | ![Sign In](docs/screenshots/signin.jpg) |
+
+| Member Dashboard | Events |
+| --- | --- |
+| ![Member Dashboard](docs/screenshots/member-dashboard.jpg) | ![Events](docs/screenshots/events.jpg) |
+
+| Reviews | Coach |
+| --- | --- |
+| ![Reviews](docs/screenshots/reviews.jpg) | ![Coach](docs/screenshots/coach.jpg) |
+
+| Admin Console | AI Insights |
+| --- | --- |
+| ![Admin Console](docs/screenshots/admin.jpg) | ![AI Insights](docs/screenshots/ai-insights.jpg) |
+
+| Owner Analytics | |
+| --- | --- |
+| ![Owner Analytics](docs/screenshots/owner.jpg) | |
+
+## ✨ Features
+
+- **👥 Four role logins** — Member, Coach/Trainer, Admin and Owner, each
+  with its own door, dashboard and one-tap demo button. Registration lets
+  you join as Member or Coach/Trainer.
+- **📅 Training sessions & attendance** — schedules per sport, coach marks
+  attendance, members see their own attendance percentage.
+- **🏅 Events & announcements** — tournaments, club events and notices in
+  one place.
+- **💬 Club Talk** — in-club discussion and communication.
+- **⭐ Member reviews** — ratings with a live average shown on the site.
+- **💳 Payments & membership plans** — plan tiers, payment status and
+  pending-payment tracking for the owner.
+- **📩 Enquiries** — visitor enquiries land in the admin console.
+- **🤖 AI Insights** — smart, honestly rule-based analytics: attendance-risk
+  prediction per member, most-popular sports and busiest time-slot charts,
+  review-sentiment summary, and smart recommendations on the member
+  dashboard.
+- **📱 WhatsApp & Gmail alerts** — ready-made messages you tap to send, so
+  bookings and enquiries reach the club directly.
+- **🎞️ Rich media home page** — real sports photos, an animated GIF,
+  infographics and an actual looping training video.
+- **☁️ Supabase sync** — data is saved to and retrieved from Supabase
+  (PostgreSQL) through its inbuilt REST API, with an offline local fallback
+  and a visible "Supabase connected" status pill.
+- **📱 Responsive design** — works on mobile, tablet and desktop.
+
+## 🔍 Market Research
+
+Before writing code, we compared **10 real platforms** — Playo, Hudle,
+TeamSnap, SportsEngine, LeagueApps, Spond, Heja, TeamLinkt, Pitchero and
+ClubSpark — across **10 common features**.
+
+**What we found:** member management, scheduling, events and payments
+appear everywhere. But clear gaps remained:
+
+1. A platform that is **free and built on your own code**
+2. **True multi-role logins** (member / coach / admin / owner)
+3. **WhatsApp-first communication** suited to Indian clubs
+4. **AI attendance insights** for coaches and owners
+
+**Feature selection:** from those gaps we selected multi-role logins,
+attendance tracking, payments, WhatsApp alerts and AI Insights — and built
+exactly that.
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 18 + Vite 5 |
+| Backend / Database | Supabase (PostgreSQL) with inbuilt REST API |
+| Hosting | Vercel (auto-deploy from GitHub on every push) |
+| Source control | GitHub |
+| Testing | Automated test suite (`tests/`) + 35 documented test cases |
+
+In one line: **Vercel hosts the website, Supabase stores the data and
+gives the API.**
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18+ and npm
+
+### Setup
 
 ```bash
+# 1. Clone the repository
+git clone https://github.com/SAISUJAY-PROG/RALLY.git
+cd RALLY
+
+# 2. Install dependencies
 npm install
+
+# 3. (Optional) configure Supabase
+cp .env.example .env
+# then edit .env:
+# VITE_SUPABASE_URL=<your Supabase project URL>
+# VITE_SUPABASE_ANON_KEY=<your Supabase publishable/anon key>
+
+# 4. Run the dev server
 npm run dev
 ```
 
-Then open the URL Vite prints (usually **http://localhost:5173**) in your browser.
+Open the URL Vite prints (usually http://localhost:5173).
 
-Other scripts:
+> The app ships with built-in Supabase defaults, so it runs without any
+> `.env` setup, and it falls back to local data when offline. The
+> publishable/anon key is safe in frontend code — Row Level Security
+> policies control access. Never put a service-role/secret key in `.env`.
+
+### Other scripts
 
 ```bash
 npm run build    # production build into dist/
 npm run preview  # preview the production build locally
 ```
 
-Requirements: Node.js 18+ and npm. No other setup is needed — the Supabase
-connection has built-in defaults (see the Supabase section below), and the
-app falls back to local data if you are offline.
-
-## Demo accounts — four role logins (Member / Coach / Admin / Owner)
-
-**Member website** (Get Started / Login): members only.
-
-| Who | Email | Password |
-| --- | --- | --- |
-| Club Member (Sai Sujay) | `member@rally.club` | `member123` |
-
-**Admin webpage** (direct link https://rally-sports-club.vercel.app/#admin,
-landing-page footer → **Admin Login**, or "Are you the admin? Open Admin
-page" on the member sign-in page): admin only, with its
-own console to see and manage members, schedule, events, Club Talk,
-reviews, payments, enquiries and club settings.
-
-| Who | Email | Password |
-| --- | --- | --- |
-| Admin | `admin@rally.club` | `admin123` |
-
-**Coach / Trainer page** (/#coach): own sessions, mark attendance, my
-members, post announcements.
-
-| Who | Email | Password |
-| --- | --- | --- |
-| Coach (Ravi Shankar, Football) | `coach@rally.club` | `coach123` |
-
-**Owner page** (/#owner): revenue, member growth, plan mix and AI Insights.
-
-| Who | Email | Password |
-| --- | --- | --- |
-| Club Owner | `owner@rally.club` | `owner123` |
+## 🔑 Demo Accounts
 
 Every login page shows all four role doors with one-tap demo buttons.
-Sessions are kept apart on purpose: correct credentials at the wrong door
-are rejected with a link to the right page. Registration lets you join as
-**Member or Coach/Trainer**.
 
-## What is implemented
+| Role | Email | Password | Route |
+| --- | --- | --- | --- |
+| 👤 Member | `member@rally.club` | `member123` | `/#login` |
+| 🏋️ Coach / Trainer | `coach@rally.club` | `coach123` | `/#coach` |
+| 🛠️ Admin | `admin@rally.club` | `admin123` | `/#admin` |
+| 👑 Owner | `owner@rally.club` | `owner123` | `/#owner` |
 
-- **Landing page** — startup-style hero ("Everything your club needs. All in one
-  place."), features, how-it-works, sports showcase, call-to-action and footer.
-- **Member authentication** — login, registration and forgot-password with
-  validation, a one-tap member demo account and a login-alert window.
-- **Four role logins** — Member, Coach/Trainer (my sessions, attendance
-  marking, my members, announcements), Admin (full console) and Owner
-  (revenue/growth analytics), each with its own door and dashboard.
-- **AI Insights (smart rule-based analytics)** — attendance-risk prediction
-  per member, most-popular sports/time-slot charts, review sentiment
-  summary, and smart session recommendations on the member dashboard.
-  Animated SVG infographic charts; honest rules, not fake ML claims.
-- **Photos, GIF & infographics** — realistic sports photography gallery,
-  animated stats/infographic bands and role cards on the landing page.
-- **Separate Admin webpage** — its own admin login and console (Overview,
-  Members, Schedule, Events, Club Talk, Reviews, Payments, Enquiries,
-  Club Settings) with stats, recent activity, quick actions and a
-  notification bell. Reached from the landing footer (**Admin Login**) or
-  the member sign-in page; admin and member sessions never mix.
-- **Member dashboard** — personalised welcome, my sessions, upcoming events,
-  announcements, attendance summary and registered sports.
-- **Training schedule** — calendar (month grid) and list views, sport/date/search
-  filters, member register/cancel with capacity tracking, admin
-  create/edit/delete, and an admin attendance-marking panel.
-- **Events & tournaments** — visual cards with date blocks and live slot counts,
-  upcoming vs past tabs, register/cancel, admin create/edit/delete with
-  registration lists.
-- **Member directory** — initials avatars, sports, status, membership plan, join
-  date, search, sport/status filters, sorting, admin add/edit/remove.
-- **Club Talk (communication)** — admin announcements feed (publish/delete) plus a
-  functional member discussion with posts and replies.
-- **Notifications** — bell icon with unread badge and dropdown; generated for new
-  announcements, sessions, events, schedule changes/cancellations, registrations
-  and new members. Mark one or all as read.
-- **Reviews** — star-rated member reviews, good reviews sorted up and bad
-  reviews down by default, Good (4–5★) / Average (3★) / Bad (1–2★) filters,
-  Best/Worst/Newest sorting, search, average-rating summary with distribution
-  bars, add-review form with a star picker, admin can delete reviews.
-- **Coaches** — a specialist coach per sport with photo-initials, experience
-  (22 years combined), session/member counts from live data, speciality,
-  next session and a "Message via club WhatsApp" button that routes to the
-  club number with the coach named in the message. Previewed on the landing
-  page too.
-- **Membership plans & payments** — Monthly ₹1,000 / Quarterly ₹2,700
-  (featured) / Yearly ₹9,600 with benefits. Members choose/renew a plan
-  (demo checkout): a payment record is created and plan + expiry update in
-  Profile and on the dashboard. Admin sees revenue, pending payments and a
-  full payments table with mark paid/pending.
-- **Contact & enquiries** — RALLY Sports Club, Greenfield Road,
-  Bengaluru 560001 · **+91 9113555879** · **psaisujay0420@gmail.com** ·
-  Mon–Sat 5:30 AM–9:30 PM, Sun 7:00 AM–12:00 PM. Every WhatsApp button
-  opens a ready-made message to the club number and every Gmail button
-  addresses the club Gmail; tapping send delivers it there. The enquiry
-  form (validated) also saves the enquiry and notifies the admin, who can
-  mark it done or delete it.
-- **Forgot password** — enter your email, get a 6-digit reset code (shown on
-  screen in this demo because there is no mail server, honestly labelled,
-  with WhatsApp/Gmail send buttons), wrong codes are rejected, and the new
-  password works for sign-in immediately.
-- **Login alert window** — after sign-in, a window offers ready-made
-  "Get this alert on WhatsApp" / "Get this alert on Gmail" buttons.
-  Automatic sending would need the WhatsApp Business API / a mail service,
-  and the UI says so.
-- **Club settings (admin)** — edit the club WhatsApp number, email, phone,
-  address and hours; every WhatsApp/Gmail button and the contact page use
-  the saved values.
-- **Information-rich landing** — live stats band (members, sports, sessions
-  this week, upcoming events, average rating), coaches preview, plans,
-  top reviews, FAQ accordion, contact section and a full footer.
-- **Profile** — avatar, membership plan + expiry, payment history, registered
-  sports (editable), attendance history and event participation history.
-- **Everywhere** — form validation with inline errors, success/error toasts,
-  empty states, confirmation dialogs for deletes, fully responsive layout with a
-  mobile bottom navigation bar, and data that persists after refresh.
+## 🧪 Testing
 
-## Supabase backend
+- **35 test cases — 35 PASS, 0 FAIL, 0 partial/blocked**
+- Automated suite: **28/28 passed** (`node tests/run-tests.mjs`)
+- 📄 [Test case report (Google Drive)](https://drive.google.com/file/d/15Pg6mZ-2Z2R2UaCpmPn6cgXhN23gVc-t/view)
+- 📄 [RALLY_Test_Case_Report.pdf](RALLY_Test_Case_Report.pdf) — full report in this repo
+- 📄 [RALLY_Test_Cases.md](RALLY_Test_Cases.md) — clean test-case list
 
-RALLY is connected to **Supabase** (Postgres). Because the Free Plan allows
-only 2 active projects, RALLY reuses Sai's existing project
-**sports-club-management-system** (Mumbai, `ap-south-1`) and stores its data
-in its own table, **`public.rally_state`** — completely separate from the
-older Apex tables in the same project.
-
-How the sync works (`src/lib/supabase.js` + `src/lib/store.jsx`):
-
-- The app renders immediately from local seed/`localStorage` data, then
-  fetches the single `rally_state` row (`id = 1`) in the background.
-- If the row's version (`__v`) matches the app, the cloud data is adopted
-  and cached locally; if there is no row (or a stale version), the current
-  local data is upserted as the cloud state.
-- Every later change (registration, review, announcement, payment,
-  enquiry, ...) is upserted back to Supabase, debounced by ~600ms — so a
-  change made on one device shows up on another after refresh.
-- A small status pill shows the honest state everywhere:
-  **"☁️ Supabase connected"**, **"Connecting to Supabase…"**, or
-  **"Local demo data (Supabase unreachable)"**. If the network drops, the
-  app keeps working on `localStorage` and retries on the next change — the
-  demo never breaks offline.
-- Passwords are never stored or synced in plaintext: only SHA-256 hashes
-  (`src/lib/password.js`) are kept.
-- **Profile → Reset demo data** restores the original sample club locally
-  *and* in Supabase (Sai's attendance 17/20 = 85%, review average 4.3★,
-  coaches 22 years combined). The local storage key is versioned
-  (`rally-db-v5`) so older cached demo data is replaced automatically.
-
-Configuration: the publishable (anon) key is safe to ship in frontend code —
-access is controlled by Row Level Security policies on the table, and the
-service-role/secret key is never used here. Defaults are built in so
-`npm run dev` works with zero setup; to override, copy `.env.example` to
-`.env`, or set these in **Vercel → Project Settings → Environment
-Variables**:
-
-```bash
-VITE_SUPABASE_URL=https://grdlmrilmjofgkqgbcbv.supabase.co
-VITE_SUPABASE_ANON_KEY=sb_publishable_geM5QjwwaJ0bBMJP2x4n2w_vuum3g0o
-```
-
-Honest demo note: for the hackathon, `rally_state` uses public demo RLS
-policies (anyone with the publishable key can read/write the one demo row),
-and the whole club state is one JSONB document. A production version would
-use Supabase Auth for real accounts, per-user RLS policies, and normalized
-tables (users / sessions / events / registrations / attendance / ...).
-
-## Folder structure
+## 📂 Project Structure
 
 ```
 RALLY/
-├── index.html              # Vite entry page
-├── package.json            # dependencies + dev/build/preview scripts
-├── vite.config.js          # Vite + React plugin configuration
-├── public/
-│   └── favicon.svg         # RALLY ball logo
-└── src/
-    ├── main.jsx            # React entry point
-    ├── App.jsx             # tiny router (landing / member app / Admin page)
-    ├── styles.css          # full design system (cream, forest, lime, coral)
-    ├── lib/
-    │   ├── seed.js         # sports catalogue + realistic demo data
-    │   ├── supabase.js     # Supabase client (publishable key, rally_state table)
-    │   ├── password.js     # SHA-256 password hashing (crypto.subtle)
-    │   └── store.jsx       # context store: auth, CRUD, Supabase sync, toasts
-    ├── components/
-    │   ├── Layout.jsx      # member sidebar, topbar, notification bell, mobile nav
-    │   ├── ui.jsx          # logo, avatars, badges, modal, icons, helpers
-    │   ├── forms.jsx       # member / session / event / announcement forms
-    │   ├── cards.jsx       # session & event cards with register/cancel
-    │   └── sections.jsx    # reviews, coaches, plans, contact, payments, login alert
-    └── pages/
-        ├── Landing.jsx     # marketing home page
-        ├── Auth.jsx        # member login / register / forgot password
-        ├── Admin.jsx       # SEPARATE Admin webpage: admin login + console
-        ├── Dashboard.jsx   # member home (+ admin overview used by Admin page)
-        ├── Schedule.jsx    # calendar + list, filters, attendance marking
-        ├── Events.jsx      # upcoming/past events, registration
-        ├── Members.jsx     # searchable member directory
-        ├── Announcements.jsx # announcements + club discussion
-        ├── Reviews.jsx     # star reviews, filters, add review
-        ├── Coaches.jsx     # coach directory with WhatsApp contact
-        ├── Membership.jsx  # plans, choose/renew, payments, revenue
-        ├── Contact.jsx     # contact info + enquiry form
-        └── Profile.jsx     # profile, membership, payments, history
+├── .github/                  # Issue & pull-request templates
+├── docs/
+│   └── screenshots/          # Website screenshots used in this README
+├── public/                   # Static assets (GIF, media)
+├── src/                      # React app source
+├── tests/                    # Automated test suite
+├── RALLY_Demo_Video.mp4      # 3:43 project demo video
+├── RALLY_Explainer_Video.mp4 # 3:52 explainer video
+├── RALLY_Test_Case_Report.pdf
+├── RALLY_Test_Cases.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── LICENSE
+└── README.md
 ```
 
-## Tech stack
+## 👨‍👩‍👧‍👦 Team C3-3
 
-- **React 18** + **Vite 5** (fast local dev server, instant reload in VS Code)
-- Hand-written CSS design system — no UI framework, so every style is easy to
-  explain in a viva
-- **Supabase** (`@supabase/supabase-js`) — cloud sync of the club state to
-  the `rally_state` table, with `localStorage` as the offline cache/fallback
-- **GitHub** — source code hosting (https://github.com/SAISUJAY-PROG/RALLY)
-- **Vercel** — hosting/deployment; auto-deploys on every push to `main`
+| Member | SRN |
+| --- | --- |
+| Safa | R25EJ127 |
+| Sahana | R25EJ128 |
+| Sai Sujay P | R25EJ129 |
+| Saksham | R25EJ130 |
 
-## Demo script (2 minutes)
+B.Tech Computer Science and Information Technology (CSIT),
+REVA University, Bengaluru.
 
-1. Landing page → **Get Started** → one-tap **Club Member (Sai)** demo login.
-2. Member dashboard → register for a training session and an event; check
-   the bell for the registration confirmation.
-3. Post in **Club Talk**, reply to a thread, then open **Profile** for
-   attendance (17/20 = 85%) and event history.
-4. Open **Reviews** (4.3★, good up / bad down — try the Bad filter),
-   **Coaches** (22 years combined; message the club about a coach),
-   **Plans** (renew Quarterly and watch Profile update) and **Contact**
-   (send an enquiry — it goes to the admin).
-5. Log out → open the direct Admin link
-   (https://rally-sports-club.vercel.app/#admin) → one-tap **Admin (demo)**.
-6. Admin console: Overview stats (attendance 74/92 = 80%, revenue,
-   enquiries, 4.3★), then Members / Schedule / Events / Club Talk /
-   Reviews / Payments / Enquiries / Club Settings — e.g. publish an
-   announcement or mark a payment paid, log out of Admin, sign back in as
-   the member and see the change.
-7. Try the wrong door: admin credentials on the member sign-in (and member
-   credentials on the Admin page) are rejected with guidance.
-8. Refresh the page — everything is still there. Open the site on another
-   device/browser: the same data loads from Supabase (watch the
-   "☁️ Supabase connected" pill).
+- 💼 LinkedIn post: https://www.linkedin.com/feed/update/urn:li:activity:7537156943891763200/
 
-Team C3-3 — Safa · Sahana · Sai · Saksham
+## 🤝 Contributing
+
+Contributions are welcome! If you run a club, coach a team, or just love
+building — try the demo, star the repo ⭐, raise an issue, or send a pull
+request. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our
+[Code of Conduct](CODE_OF_CONDUCT.md) first.
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).
