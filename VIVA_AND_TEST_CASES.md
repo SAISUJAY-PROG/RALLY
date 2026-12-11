@@ -12,9 +12,12 @@ Demo order: **4 Problem → 2 Demo → 3 Testing → 1 Viva**
 > (member: /#login · coach: /#coach · Admin: /#admin · owner: /#owner ·
 > GitHub: https://github.com/SAISUJAY-PROG/RALLY ·
 > Demo video 3:43 and explainer video 3:52 (both real website screens)
-> are in the GitHub repo · LinkedIn: photos-only post, 9 website photos,
-> 30 tags, no video in the post:
-> https://www.linkedin.com/feed/update/urn:li:activity:7537080589993144320/)
+> are in the GitHub repo · LinkedIn: video-only post (demo video, no
+> photos), 34 tags (Kasi sir + team + 30 others):
+> https://www.linkedin.com/feed/update/urn:li:activity:7537156943891763200/ ·
+> Test case report: RALLY_Test_Case_Report.pdf in the GitHub repo and on
+> Drive: https://drive.google.com/file/d/15Pg6mZ-2Z2R2UaCpmPn6cgXhN23gVc-t/view ·
+> Clean test cases only: RALLY_Test_Cases.md in the GitHub repo)
 > — do not say
 > "localStorage only / no backend" anymore; the screen (☁️ Supabase connected
 > pill) would contradict you. The older Apex guide is still a different site:
@@ -126,7 +129,11 @@ Coach, Owner, AI & media (final-step additions)
     looping video/GIF/infographics/photos (case 34), GitHub demo video
     3:43 + explainer video 3:52 open and play, LinkedIn post link opens.
 
-**Total: 35 test cases (manual + automated); automated run 28/28 passed.**
+**Total: 35 test cases, 35 PASS, 0 FAIL, 0 partial/blocked
+(manual + automated); automated run 28/28 passed.**
+Full report: RALLY_Test_Case_Report.pdf (GitHub repo + Drive
+https://drive.google.com/file/d/15Pg6mZ-2Z2R2UaCpmPn6cgXhN23gVc-t/view);
+clean list only: RALLY_Test_Cases.md in the GitHub repo.
 
 Testing types to name: functional/black-box testing per user role,
 authentication & authorization testing, form validation testing, data
