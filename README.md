@@ -22,7 +22,7 @@ Owner** each get their own login door, dashboard and permissions.
 **Live Demo:** [https://rally-sports-club.vercel.app](https://rally-sports-club.vercel.app)
 
 [Live Website](https://rally-sports-club.vercel.app) ·
-[Demo Video](https://www.linkedin.com/feed/update/urn:li:activity:7537156943891763200/) ·
+[Demo Video](https://drive.google.com/file/d/1YoPpt7GPjTWeBIK2ZJ-WfBeQk9xlwrMG/view?usp=sharing) ·
 [Test Cases](https://drive.google.com/file/d/15Pg6mZ-2Z2R2UaCpmPn6cgXhN23gVc-t/view) ·
 [LinkedIn Post](https://www.linkedin.com/feed/update/urn:li:activity:7537156943891763200/) ·
 [Contributing](CONTRIBUTING.md)
@@ -65,8 +65,8 @@ Owner** each get their own login door, dashboard and permissions.
 | 🛠️ Admin dashboard | [/#admin](https://rally-sports-club.vercel.app/#admin) |
 | 👑 Owner login | [/#owner](https://rally-sports-club.vercel.app/#owner) |
 | 💻 GitHub repository | [github.com/SAISUJAY-PROG/RALLY](https://github.com/SAISUJAY-PROG/RALLY) |
-| 🎬 Demo video (3:43) | [Watch on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7537156943891763200/) |
-| 🎞️ Explainer video (3:52) | [Watch via LinkedIn post](https://www.linkedin.com/feed/update/urn:li:activity:7537156943891763200/) |
+| 🎬 Demo video (3:43) | [Watch demo video](https://drive.google.com/file/d/1YoPpt7GPjTWeBIK2ZJ-WfBeQk9xlwrMG/view?usp=sharing) |
+| 🎞️ Explainer video (3:52) | [Watch explainer video](https://drive.google.com/file/d/1LfyD-RcjSrV3tm4BzG3dkpZti8AfN2Cg/view?usp=sharing) |
 | 💼 LinkedIn post | [linkedin.com/feed/update/urn:li:activity:7537156943891763200](https://www.linkedin.com/feed/update/urn:li:activity:7537156943891763200/) |
 | 🧪 Test cases (Drive) | [35 test cases, all PASS](https://drive.google.com/file/d/15Pg6mZ-2Z2R2UaCpmPn6cgXhN23gVc-t/view) |
 | 📄 Test case report (PDF) | [RALLY_Test_Case_Report.pdf](RALLY_Test_Case_Report.pdf) |
@@ -133,12 +133,12 @@ four roles are in [Demo Accounts](#demo-accounts).
 
 Videos are hosted as links (not stored in this repository):
 
-- **Demo video (3:43):** [Watch on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7537156943891763200/)
+- **Demo video (3:43):** [Watch demo video](https://drive.google.com/file/d/1YoPpt7GPjTWeBIK2ZJ-WfBeQk9xlwrMG/view?usp=sharing)
   — project demo showing all implemented features with actual website
   screens: the four user pages (Member / Coach / Admin / Owner),
   [Supabase](https://supabase.com) database saving and retrieving, and
   [test cases passed](#test-summary).
-- **Explainer video (3:52):** [Watch via the LinkedIn post](https://www.linkedin.com/feed/update/urn:li:activity:7537156943891763200/)
+- **Explainer video (3:52):** [Watch explainer video](https://drive.google.com/file/d/1LfyD-RcjSrV3tm4BzG3dkpZti8AfN2Cg/view?usp=sharing)
   — problem, [market research](#market-research), feature selection,
   implementation and testing, explained over real website screens.
 
@@ -680,7 +680,7 @@ and in [screenshots](#screenshots):
 
 **[⬆ Back to top](#table-of-contents)** ·
 [Live Demo](https://rally-sports-club.vercel.app) ·
-[Demo Video](https://www.linkedin.com/feed/update/urn:li:activity:7537156943891763200/) ·
+[Demo Video](https://drive.google.com/file/d/1YoPpt7GPjTWeBIK2ZJ-WfBeQk9xlwrMG/view?usp=sharing) ·
 [Test Cases](https://drive.google.com/file/d/15Pg6mZ-2Z2R2UaCpmPn6cgXhN23gVc-t/view)
 
 </div>
