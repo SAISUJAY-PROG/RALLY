@@ -3,13 +3,15 @@
 // DB_VERSION is stored inside the db as __v. The Supabase sync only adopts
 // cloud data whose __v matches, so a stale cloud row can never override a
 // newer app version. Bump it whenever the db shape changes.
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 
 // SHA-256 hashes of the two demo login passwords (admin123 / member123).
 // Plaintext passwords are never stored or synced to Supabase; other seeded
 // members have no login password at all.
 const ADMIN_PASSWORD_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
 const MEMBER_PASSWORD_HASH = '5600376e863d2f57a053518f324ad3840b0bc2348b573af281a7b7cbe7a228c6';
+const COACH_PASSWORD_HASH = '777a025f5ca4a20f7bafee940f2820e28e1f4bbcbd9dd774bbce883166ef7c55'; // coach123
+const OWNER_PASSWORD_HASH = '43a0d17178a9d26c9e0fe9a74b0b45e38d32f27aed887a008a54bf6e033bf7b9'; // owner123
 // Dates are computed relative to "today" so upcoming / past items always
 // look correct whenever the demo is opened.
 
@@ -50,6 +52,8 @@ export const todayIso = () => iso(0);
 export function seedDb() {
   const users = [
     { id: 'u-admin', name: 'RALLY Admin', email: 'admin@rally.club', passwordHash: ADMIN_PASSWORD_HASH, role: 'admin', phone: '+91 9113555879', sport: 'Football', sports: ['Football'], status: 'Active', joined: iso(-420), color: '#123524' },
+    { id: 'u-coach', name: 'Ravi Shankar', email: 'coach@rally.club', passwordHash: COACH_PASSWORD_HASH, role: 'coach', coachId: 'c-ravi', phone: '+91 9113555879', sport: 'Football', sports: ['Football'], status: 'Active', joined: iso(-420), color: '#1d7a4f' },
+    { id: 'u-owner', name: 'Club Owner', email: 'owner@rally.club', passwordHash: OWNER_PASSWORD_HASH, role: 'owner', phone: '+91 9113555879', sport: 'Football', sports: ['Football'], status: 'Active', joined: iso(-420), color: '#b45309' },
     { id: 'u-sai', name: 'Sai Sujay', email: 'member@rally.club', passwordHash: MEMBER_PASSWORD_HASH, role: 'member', phone: '+91 9113555879', sport: 'Football', sports: ['Football', 'Athletics'], status: 'Active', joined: iso(-210), color: '#1d7a4f' },
     { id: 'u-safa', name: 'Safa', email: 'safa@rally.club', role: 'member', phone: '', sport: 'Badminton', sports: ['Badminton'], status: 'Active', joined: iso(-180), color: '#7c3aed' },
     { id: 'u-sahana', name: 'Sahana', email: 'sahana@rally.club', role: 'member', phone: '', sport: 'Athletics', sports: ['Athletics', 'Swimming'], status: 'Active', joined: iso(-165), color: '#0369a1' },

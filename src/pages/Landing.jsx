@@ -6,6 +6,23 @@ import {
 } from '../components/sections.jsx';
 import { Icon, Logo, SportBadge, Stars } from '../components/ui.jsx';
 import { SyncStatus } from '../components/Layout.jsx';
+import { BarChart, Donut } from '../components/Insights.jsx';
+import { popularity, sentiment } from '../lib/insights.js';
+
+const GALLERY = [
+  { sport: 'Football', caption: 'Morning conditioning on the Main Turf', img: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=80' },
+  { sport: 'Cricket', caption: 'Net practice with Arvind sir', img: 'https://images.unsplash.com/photo-1624526267942-ab0ff8a3e972?auto=format&fit=crop&w=1200&q=80' },
+  { sport: 'Badminton', caption: 'Smash practice, Indoor Court 1', img: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1200&q=80' },
+  { sport: 'Basketball', caption: 'Shooting lab and 3x3 nights', img: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1200&q=80' },
+  { sport: 'Athletics', caption: 'Sprint intervals on the track', img: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1200&q=80' },
+  { sport: 'Swimming', caption: 'Technique batches in the pool', img: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=1200&q=80' },
+];
+const ROLE_CARDS = [
+  { role: 'member', icon: '👤', title: 'Club Member', text: 'Dashboard, sessions, events, Club Talk, reviews and smart recommendations.', route: 'auth' },
+  { role: 'coach', icon: '🏃', title: 'Coach / Trainer', text: 'My sessions, one-tap attendance marking, my members and announcements.', route: 'coach' },
+  { role: 'admin', icon: '🛠️', title: 'Admin', text: 'Members, schedule, events, payments, enquiries, settings and AI Insights.', route: 'admin' },
+  { role: 'owner', icon: '📈', title: 'Owner', text: 'Revenue, member growth, plan mix and AI attendance-risk insights.', route: 'owner' },
+];
 
 const FEATURES = [
   { icon: Icon.users, title: 'Member management', text: 'A living directory of every member — sports, status and contact details, searchable in seconds.' },
@@ -17,6 +34,8 @@ const FEATURES = [
   { icon: Icon.whistle, title: 'Meet the coaches', text: 'Six specialist coaches with bios and experience — message the club on WhatsApp to reach the right coach.' },
   { icon: Icon.star, title: 'Member reviews', text: 'Honest star ratings from real members — good reviews up top, every voice heard.' },
   { icon: Icon.card, title: 'Membership plans', text: 'Monthly, quarterly and yearly plans with payment history and expiry tracking built in.' },
+  { icon: Icon.whistle, title: 'Four role logins', text: 'Member, Coach/Trainer, Admin and Owner each get their own door and dashboard — sessions never mix.' },
+  { icon: Icon.bell, title: 'AI Insights', text: 'Attendance-risk prediction, popular-session analytics and review sentiment — smart rules computed live from club data.' },
 ];
 
 function HeroArt() {
@@ -69,12 +88,13 @@ export default function Landing({ go }) {
   const topReviews = [...db.reviews].sort((a, b) => b.rating - a.rating || b.date.localeCompare(a.date)).slice(0, 3);
   const weekAhead = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
   const sessionsThisWeek = db.sessions.filter((x) => x.date >= todayIso() && x.date <= weekAhead).length;
-  const isAdminUser = currentUser?.role === 'admin';
-  // Members go into the member app; an admin session goes to the Admin
-  // webpage; visitors go to member sign-in.
-  const enterApp = (page) => go(!currentUser ? 'auth' : isAdminUser ? 'admin' : page);
-  const openHome = () => go(!currentUser ? 'auth' : isAdminUser ? 'admin' : 'dashboard');
-  const openLabel = !currentUser ? 'Login' : isAdminUser ? 'Open Admin page' : 'Open dashboard';
+  const roleHome = { admin: 'admin', coach: 'coach', owner: 'owner' }[currentUser?.role];
+  // Members go into the member app; coach/admin/owner sessions go to
+  // their own pages; visitors go to sign-in.
+  const enterApp = (page) => go(!currentUser ? 'auth' : roleHome || page);
+  const openHome = () => go(!currentUser ? 'auth' : roleHome || 'dashboard');
+  const openLabel = !currentUser ? 'Login'
+    : roleHome ? `Open ${currentUser.role} page` : 'Open dashboard';
 
   return (
     <div className="landing">
@@ -169,6 +189,73 @@ export default function Landing({ go }) {
               <p>{s.blurb}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+
+      <section id="gallery" className="section">
+        <span className="eyebrow">Life at the club</span>
+        <h2>Six sports, one rally 🏆</h2>
+        <p className="section-lead">Real training energy — football, cricket, badminton,
+          basketball, athletics and swimming, every week.</p>
+        <figure className="media-card" style={{ minHeight: 320, marginBottom: 16 }}>
+          <img src="/rally-motion.gif" alt="Animated slideshow of RALLY sports" loading="lazy" />
+          <figcaption>RALLY in motion<small>Animated club slideshow</small></figcaption>
+        </figure>
+        <div className="media-gallery">
+          {GALLERY.map((g) => (
+            <figure className="media-card" key={g.sport}>
+              <img src={g.img} alt={`${g.sport} at RALLY Sports Club`} loading="lazy" />
+              <figcaption>{g.sport}<small>{g.caption}</small></figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="hint" style={{ marginTop: 10 }}>Photos: Unsplash (sample imagery).</p>
+      </section>
+
+      <section id="roles" className="section">
+        <span className="eyebrow">Four role logins</span>
+        <h2>One club, four doors 🚪</h2>
+        <p className="section-lead">Member, Coach, Admin and Owner each sign in through
+          their own door with their own dashboard. Tap a card to try it.</p>
+        <div className="role-cards">
+          {ROLE_CARDS.map((r) => (
+            <button key={r.role} className="card feature-card role-card" onClick={() => go(r.route)}>
+              <span className="feature-icon">{r.icon}</span>
+              <h3>{r.title} login</h3>
+              <p>{r.text}</p>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section id="insights" className="section">
+        <span className="eyebrow">AI Insights infographic</span>
+        <h2>Club data that talks 🤖</h2>
+        <p className="section-lead">Smart rule-based analytics, computed live from
+          registrations, attendance and reviews.</p>
+        <div className="infographic-band">
+          <article className="card ai-card">
+            <h3>Most popular sports</h3>
+            <BarChart data={popularity(db).sports.map((x) => ({ label: x.sport, value: x.registrations }))}
+              colorFor={(d) => sportMeta(d.label).color} />
+          </article>
+          <article className="card ai-card">
+            <h3>Member sentiment</h3>
+            <Donut centreValue={`${sentiment(db).positivePct}%`} centreLabel="positive"
+              parts={[
+                { label: 'Positive (4–5★)', value: sentiment(db).positive, color: '#1d7a4f' },
+                { label: 'Neutral (3★)', value: sentiment(db).neutral, color: '#ffb800' },
+                { label: 'Critical (1–2★)', value: sentiment(db).negative, color: '#e05f2a' },
+              ]} />
+          </article>
+          <article className="card ai-card">
+            <h3>Club in numbers</h3>
+            <p className="count-up">{memberCount} members</p>
+            <p className="muted">{db.coaches.reduce((n, c) => n + c.experience, 0)} years of coaching
+              experience · {average ? average.toFixed(1) : '—'}★ average rating ·
+              attendance tracked for every session</p>
+          </article>
         </div>
       </section>
 
@@ -278,9 +365,9 @@ export default function Landing({ go }) {
             <button className="btn btn-lime" onClick={openHome}>
               {currentUser ? openLabel : 'Login / Join'}
             </button>
-            <button className="btn btn-outline-light" onClick={() => go('admin')}>
-              Admin Login
-            </button>
+            <button className="btn btn-outline-light" onClick={() => go('coach')}>Coach Login</button>
+            <button className="btn btn-outline-light" onClick={() => go('admin')}>Admin Login</button>
+            <button className="btn btn-outline-light" onClick={() => go('owner')}>Owner Login</button>
           </div>
         </div>
         <SyncStatus />

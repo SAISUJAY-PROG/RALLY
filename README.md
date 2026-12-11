@@ -13,7 +13,11 @@ runs everything from a **separate Admin webpage** with its own login.
 
 - **Live website (Vercel):** https://rally-sports-club.vercel.app
 - **Member login (direct):** https://rally-sports-club.vercel.app/#login
+- **Coach / Trainer login (direct):** https://rally-sports-club.vercel.app/#coach
 - **Admin Dashboard (direct):** https://rally-sports-club.vercel.app/#admin
+- **Owner login (direct):** https://rally-sports-club.vercel.app/#owner
+- **Demo video:** `RALLY_Demo_Video.mp4` in this repo · **Explainer video:** `RALLY_Explainer_Video.mp4`
+- **Contribute:** see `CONTRIBUTING.md` — forks and pull requests welcome!
 - **Source code (GitHub):** https://github.com/SAISUJAY-PROG/RALLY
 - **Viva & test cases:** see `VIVA_AND_TEST_CASES.md` in this folder
   (one sheet per exam role, demo order 4 Problem → 2 Demo → 3 Testing → 1 Viva)
@@ -45,7 +49,7 @@ Requirements: Node.js 18+ and npm. No other setup is needed — the Supabase
 connection has built-in defaults (see the Supabase section below), and the
 app falls back to local data if you are offline.
 
-## Demo accounts — two separate sign-ins
+## Demo accounts — four role logins (Member / Coach / Admin / Owner)
 
 **Member website** (Get Started / Login): members only.
 
@@ -63,10 +67,23 @@ reviews, payments, enquiries and club settings.
 | --- | --- | --- |
 | Admin | `admin@rally.club` | `admin123` |
 
-Both pages have a one-tap demo button. The two sign-ins are kept apart on
-purpose: admin credentials on the member website are rejected with a link
-to the Admin page, and member credentials on the Admin page are rejected
-too. You can also create a brand-new member account from **Create Account**.
+**Coach / Trainer page** (/#coach): own sessions, mark attendance, my
+members, post announcements.
+
+| Who | Email | Password |
+| --- | --- | --- |
+| Coach (Ravi Shankar, Football) | `coach@rally.club` | `coach123` |
+
+**Owner page** (/#owner): revenue, member growth, plan mix and AI Insights.
+
+| Who | Email | Password |
+| --- | --- | --- |
+| Club Owner | `owner@rally.club` | `owner123` |
+
+Every login page shows all four role doors with one-tap demo buttons.
+Sessions are kept apart on purpose: correct credentials at the wrong door
+are rejected with a link to the right page. Registration lets you join as
+**Member or Coach/Trainer**.
 
 ## What is implemented
 
@@ -74,6 +91,15 @@ too. You can also create a brand-new member account from **Create Account**.
   place."), features, how-it-works, sports showcase, call-to-action and footer.
 - **Member authentication** — login, registration and forgot-password with
   validation, a one-tap member demo account and a login-alert window.
+- **Four role logins** — Member, Coach/Trainer (my sessions, attendance
+  marking, my members, announcements), Admin (full console) and Owner
+  (revenue/growth analytics), each with its own door and dashboard.
+- **AI Insights (smart rule-based analytics)** — attendance-risk prediction
+  per member, most-popular sports/time-slot charts, review sentiment
+  summary, and smart session recommendations on the member dashboard.
+  Animated SVG infographic charts; honest rules, not fake ML claims.
+- **Photos, GIF & infographics** — realistic sports photography gallery,
+  animated stats/infographic bands and role cards on the landing page.
 - **Separate Admin webpage** — its own admin login and console (Overview,
   Members, Schedule, Events, Club Talk, Reviews, Payments, Enquiries,
   Club Settings) with stats, recent activity, quick actions and a

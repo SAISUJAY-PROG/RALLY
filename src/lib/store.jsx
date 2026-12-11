@@ -23,7 +23,7 @@ import { hashPassword } from './password.js';
 
 // v5: Supabase sync + hashed passwords. Bumping the key discards older
 // cached demo data (which still held plaintext passwords).
-const DB_KEY = 'rally-db-v5';
+const DB_KEY = 'rally-db-v6';
 const SESSION_KEY = 'rally-session-v2';
 
 const StoreContext = createContext(null);
@@ -191,11 +191,11 @@ export function StoreProvider({ children }) {
     );
     if (!user) return { error: 'Invalid email or password. Check your details and try again.' };
     if (options.role && user.role !== options.role) {
+      const door = { member: 'member website', coach: 'Coach page', admin: 'Admin page', owner: 'Owner page' };
       return {
         wrongPortal: true,
-        error: options.role === 'member'
-          ? 'This is the admin account. Admins sign in on the Admin page, not the member website.'
-          : 'This page is for the club admin only. Members sign in on the member website.',
+        wrongRole: user.role,
+        error: `This is a ${user.role} account. Please sign in on the ${door[user.role] || 'correct'} page — each role has its own door in RALLY.`,
       };
     }
     setCurrentUserId(user.id);
@@ -212,7 +212,7 @@ export function StoreProvider({ children }) {
   const requestPasswordReset = useCallback((email) => {
     const user = db.users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
     if (!user) return { error: 'No account found with this email. Check the spelling or create an account.' };
-    if (user.role === 'admin') return { error: 'Admins sign in on the Admin page. Use the Admin Login link instead.' };
+    if (user.role !== 'member') return { error: `This is a ${user.role} account. Password reset here is for members — sign in from your role page.` };
     const code = String(Math.floor(100000 + Math.random() * 900000));
     return { user, code };
   }, [db.users]);
@@ -228,25 +228,25 @@ export function StoreProvider({ children }) {
     return found ? { ok: true } : { error: 'Account not found. Please request a new code.' };
   }, [update]);
 
-  const register = useCallback(async ({ name, email, password, phone, sport }) => {
+  const register = useCallback(async ({ name, email, password, phone, sport, role = 'member' }) => {
     if (db.users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase())) {
       return { error: 'An account with this email already exists. Please sign in.' };
     }
     const user = {
       id: uid('u'), name: name.trim(), email: email.trim().toLowerCase(),
       passwordHash: await hashPassword(password),
-      role: 'member', phone: phone.trim(), sport, sports: [sport], status: 'Active',
+      role: role === 'coach' ? 'coach' : 'member', phone: phone.trim(), sport, sports: [sport], status: 'Active',
       joined: new Date().toISOString().slice(0, 10), color: '#1d7a4f',
       plan: null, planExpiry: null,
     };
     update((draft) => {
       draft.users.push(user);
-      logActivity(draft, `${user.name} joined the club (${sport})`);
-      notify(draft, 'New member joined', `${user.name} joined RALLY (${sport}).`, 'admin');
+      logActivity(draft, `${user.name} joined the club as ${user.role} (${sport})`);
+      notify(draft, `New ${user.role} joined`, `${user.name} joined RALLY as ${user.role} (${sport}).`, 'admin');
       return draft;
     });
     setCurrentUserId(user.id);
-    setLoginAlert(user);
+    if (user.role === 'member') setLoginAlert(user);
     return { user };
   }, [db.users, update, logActivity, notify]);
 
@@ -268,6 +268,8 @@ export function StoreProvider({ children }) {
     logActivity, notify, resetDemo, syncStatus,
     loginAlert, dismissLoginAlert, requestPasswordReset, resetPassword,
     isAdmin: currentUser?.role === 'admin',
+    isCoach: currentUser?.role === 'coach',
+    isOwner: currentUser?.role === 'owner',
   };
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

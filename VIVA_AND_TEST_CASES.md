@@ -33,7 +33,8 @@ data model already stores coaches, so adding the role does not change pages."
 > schedules clash, members hear about changes late. RALLY brings everything
 > into one platform: members see their sessions, register for events and read
 > announcements in one place, and the admin runs the whole club from a
-> separate admin webpage. Every number agrees — attendance 17/20 = 85%,
+> separate admin webpage, coaches mark attendance from their own page, and
+> the owner watches revenue and AI insights. Every number agrees — attendance 17/20 = 85%,
 > reviews 4.3★, coaches 22 years combined — and every WhatsApp/Gmail button
 > reaches the club's real number and email.
 
@@ -92,6 +93,22 @@ Data & validation
 26. Deployment: push to GitHub main → Vercel auto-builds and the live site
     https://rally-sports-club.vercel.app updates (no manual upload).
 
+Coach, Owner, AI & media (final-step additions)
+27. Coach login (coach@rally.club) → coach dashboard with my sessions.
+28. Coach marks a member Present/Absent → saved; member attendance updates.
+29. Coach posts announcement → appears in member Club Talk + notification.
+30. Owner login → revenue, pending, growth chart, plan mix donut shown.
+31. Wrong-door: coach credentials on Admin page (and vice versa) → rejected
+    with link to correct door; member creds on Owner page → rejected.
+32. Register choosing Coach/Trainer → account created with coach role,
+    lands on Coach page.
+33. AI Insights: paused/low-attendance member flagged High risk; popular
+    sports chart and sentiment donut match underlying data (4.3★, 80% positive).
+34. Member dashboard smart recommendations show sessions in member's sports
+    with a reason; landing gallery photos/GIF load (no broken images).
+35. Automated suite `node tests/run-tests.mjs` → 28 checks pass (roles,
+    hashed passwords, honest numbers, AI logic, data integrity).
+
 Testing types to name: functional/black-box testing per user role,
 authentication & authorization testing, form validation testing, and data
 persistence checks after create/update/delete.
@@ -129,8 +146,13 @@ persistence checks after create/update/delete.
   re-validate because browser checks can be bypassed.
 - **WhatsApp:** ready-made message, user taps Send, it reaches the club
   number. Fully automatic needs WhatsApp Business API.
+- **What is the AI feature?** AI Insights — smart rule-based analytics
+  (honest: not a trained ML model). It predicts attendance risk from recent
+  form, finds popular sports/time slots from registrations, summarises
+  review sentiment, and recommends sessions matching a member's sports.
+  Every insight shows its reason, so it is explainable.
 - **Future scope:** normalized Supabase tables with foreign keys, Supabase
-  Auth with per-user RLS, coach/owner logins, online payment gateway,
+  Auth with per-user RLS, online payment gateway,
   WhatsApp Business API for automatic alerts, push notifications, QR
   attendance, mobile app.
 

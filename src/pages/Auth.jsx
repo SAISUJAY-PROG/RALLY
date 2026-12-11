@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { SPORTS } from '../lib/seed.js';
 import { useStore } from '../lib/store.jsx';
 import { Field, Logo, gmailLink, waLink } from '../components/ui.jsx';
+import { ROLE_DOORS, RoleDoors } from '../components/RoleLogin.jsx';
 
 export default function Auth({ go }) {
   const { db, login, register, toast, requestPasswordReset, resetPassword } = useStore();
   const [mode, setMode] = useState('login'); // login | register | forgot
-  const [form, setForm] = useState({ name: '', email: '', password: '', phone: '', sport: 'Football' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', phone: '', sport: 'Football', role: 'member' });
   const [errors, setErrors] = useState({});
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -17,7 +18,7 @@ export default function Auth({ go }) {
 
   const finish = (user) => {
     toast(`Welcome${mode === 'register' ? ' to RALLY' : ' back'}, ${user.name.split(' ')[0]}!`);
-    go('dashboard');
+    go({ coach: 'coach', admin: 'admin', owner: 'owner' }[user.role] || 'dashboard');
   };
 
   const submit = async (e) => {
@@ -34,14 +35,14 @@ export default function Auth({ go }) {
     const res = mode === 'login'
       ? await login(form.email, form.password, { role: 'member' })
       : await register(form);
-    if (res.error) setErrors({ form: res.error, adminPortal: !!res.wrongPortal });
+    if (res.error) setErrors({ form: res.error, wrongRole: res.wrongRole });
     else finish(res.user);
   };
 
-  const demo = async () => {
-    const creds = { email: 'member@rally.club', password: 'member123' };
-    setForm((f) => ({ ...f, ...creds }));
-    const res = await login(creds.email, creds.password, { role: 'member' });
+  const demo = async (role = 'member') => {
+    const door = ROLE_DOORS[role];
+    setForm((f) => ({ ...f, email: door.email, password: door.password }));
+    const res = await login(door.email, door.password, { role });
     if (res.user) finish(res.user);
     else setErrors({ form: res.error });
   };
@@ -122,6 +123,12 @@ export default function Auth({ go }) {
               </Field>
               {mode === 'register' && (
                 <>
+                  <Field label="I am joining as" wide>
+                    <select value={form.role} onChange={set('role')}>
+                      <option value="member">Club Member</option>
+                      <option value="coach">Coach / Trainer</option>
+                    </select>
+                  </Field>
                   <Field label="Phone" error={errors.phone}>
                     <input value={form.phone} onChange={set('phone')} placeholder="10-digit mobile number" autoComplete="tel" />
                   </Field>
@@ -146,9 +153,10 @@ export default function Auth({ go }) {
                 </div>
               )}
               {errors.form && <p className="form-error field-wide">{errors.form}</p>}
-              {errors.adminPortal && (
-                <button type="button" className="btn btn-forest field-wide" onClick={() => go('admin')}>
-                  Open Admin page →
+              {errors.wrongRole && ROLE_DOORS[errors.wrongRole] && (
+                <button type="button" className="btn btn-forest field-wide"
+                  onClick={() => go(ROLE_DOORS[errors.wrongRole].route)}>
+                  Open {ROLE_DOORS[errors.wrongRole].label} page →
                 </button>
               )}
               <button className="btn btn-primary btn-lg field-wide">
@@ -216,20 +224,23 @@ export default function Auth({ go }) {
           )}
 
           <div className="demo-box">
-            <p><strong>Hackathon demo account</strong> — one tap, no typing:</p>
-            <div className="demo-actions demo-actions-single">
-              <button className="btn btn-forest" onClick={demo}>
-                Club Member (Sai)
-                <small>member@rally.club / member123</small>
+            <p><strong>Four role logins</strong> — one tap each, no typing:</p>
+            <RoleDoors go={go} current="member" />
+            <div className="demo-actions">
+              <button className="btn btn-forest" onClick={() => demo('member')}>
+                👤 Member (Sai)<small>member@rally.club / member123</small>
+              </button>
+              <button className="btn btn-forest" onClick={() => demo('coach')}>
+                🏃 Coach (Ravi)<small>coach@rally.club / coach123</small>
+              </button>
+              <button className="btn btn-forest" onClick={() => demo('admin')}>
+                🛠️ Admin<small>admin@rally.club / admin123</small>
+              </button>
+              <button className="btn btn-forest" onClick={() => demo('owner')}>
+                📈 Owner<small>owner@rally.club / owner123</small>
               </button>
             </div>
             <p className="hint">Club data syncs to Supabase (with a local fallback if you are offline). Passwords are stored only as SHA-256 hashes.</p>
-            <p className="admin-link-row">
-              Are you the admin?{' '}
-              <button type="button" className="text-btn" onClick={() => go('admin')}>
-                Open Admin page →
-              </button>
-            </p>
           </div>
         </div>
       </div>

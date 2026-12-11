@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { todayIso } from '../lib/seed.js';
+import { recommendations } from '../lib/insights.js';
 import { uid, useStore } from '../lib/store.jsx';
 import { hashPassword } from '../lib/password.js';
 import { AnnouncementForm, EventForm, MemberForm, SessionForm } from '../components/forms.jsx';
@@ -299,6 +300,20 @@ function MemberDashboard({ db, me, go }) {
         <StatCard label="My attendance" value={pct === null ? '—' : `${pct}%`} sub={myAttendance.length ? `${present}/${myAttendance.length} sessions present` : 'No sessions yet'} accent="#0369a1" onClick={() => go('profile')} />
         <StatCard label="Registered sports" value={me.sports.length} sub={me.sports.join(' · ')} accent="#b45309" onClick={() => go('profile')} />
       </div>
+
+      <section className="panel ai-panel">
+        <div className="panel-head"><h2>🤖 Smart recommendations for you</h2>
+          <span className="ai-badge">AI Insights</span></div>
+        <p className="muted small">Picked from your sports and what club members are joining.</p>
+        {recommendations(db, me).map(({ session, reason }) => (
+          <article className="list-row" key={session.id}>
+            <div><strong>{session.title}</strong>
+              <small>{fmtDate(session.date)} · {session.venue} · Coach {session.coach}</small>
+              <small className="rec-reason">✨ {reason}</small></div>
+            <button className="btn btn-primary" onClick={() => go('schedule')}>Register →</button>
+          </article>
+        ))}
+      </section>
 
       <div className="two-col">
         <section className="panel membership-status">

@@ -10,6 +10,7 @@ import Events from './Events.jsx';
 import Announcements from './Announcements.jsx';
 import Reviews from './Reviews.jsx';
 import Membership from './Membership.jsx';
+import { AIInsights } from '../components/Insights.jsx';
 
 // ---------------------------------------------------------------------------
 // RALLY Admin — a SEPARATE webpage from the member website.
@@ -27,6 +28,7 @@ const SECTIONS = [
   { key: 'reviews', label: 'Reviews', icon: Icon.star },
   { key: 'payments', label: 'Payments', icon: Icon.card },
   { key: 'enquiries', label: 'Enquiries', icon: Icon.mail },
+  { key: 'insights', label: 'AI Insights', icon: Icon.star },
   { key: 'settings', label: 'Club Settings', icon: Icon.check },
 ];
 
@@ -185,6 +187,7 @@ function AdminConsole({ go }) {
     clubtalk: <Announcements go={goAdmin} />,
     reviews: <Reviews go={goAdmin} />,
     payments: <Membership go={goAdmin} />,
+    insights: (<><div className="page-head"><div><span className="eyebrow">Admin</span><h1>AI Insights 🤖</h1><p className="muted">Attendance-risk prediction, popular sessions and review sentiment — computed live.</p></div></div><AIInsights db={db} /></>),
     enquiries: <AdminEnquiries />,
     settings: (
       <>
